@@ -1,4 +1,4 @@
-# Tests on every push; binaries for every platform; a v* tag publishes a release. The browser build: site.yml.
+# Tests on every push; binaries for every platform; a v* tag publishes a release. The browser build: cab-ucf.github.io.
 name: ci
 on:
   push:
