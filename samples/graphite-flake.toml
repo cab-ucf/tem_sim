@@ -1,0 +1,11 @@
+# 8 nm graphite flake seen down [001] (hexagonal cell) across a lacey-carbon strand.
+name = "graphite-flake"
+
+[[part]]
+box = [[-2000, -2000, 0], [2000, 2000, 8]]
+crystal = { cell = [[0.2464, 0, 0], [-0.1232, 0.21339, 0], [0, 0, 0.6711]], basis = [[6, 0, 0, 0.25], [6, 0, 0, 0.75], [6, 0.33333, 0.66667, 0.25], [6, 0.66667, 0.33333, 0.75]] }
+zone = [0, 0, 1]
+
+[[part]]
+tube = [[0, -1500], 150, 300, [8, 40]]
+amorphous = [[6, 100]]

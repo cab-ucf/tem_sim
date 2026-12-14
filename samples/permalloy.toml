@@ -1,0 +1,18 @@
+# Permalloy (Ni80Fe20, 8e5 A/m) for Lorentz microscopy, on 10 nm amorphous carbon: a 30 nm film with stripe domains
+# (Neel walls) and, beside it, 2 um disks each holding a vortex. Domains show only with the objective off (LORENTZ,
+# its field saturates the film); defocus by ~1 mm for Fresnel contrast at the walls and the vortex cores.
+name = "permalloy"
+
+[[part]]
+box = [[-6000, -3000, -10], [6000, 3000, 0]]
+amorphous = [[6, 100]]
+
+[[part]]
+box = [[-6000, -3000, 0], [0, 3000, 30]]
+continuum = [[28, 72], [26, 18]]
+magnet = { ms = 8e5, texture = "stripes", period = 800, wall = 40 }
+
+[[part]]
+tube = [[2500, 0], 500, 1000, [0, 30]]
+continuum = [[28, 72], [26, 18]]
+magnet = { ms = 8e5, texture = "vortex" }

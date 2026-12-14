@@ -1,0 +1,13 @@
+# MgO smoke cubes on 10 nm a-C: [100] lattice images, sharp facets, SAED spot patterns.
+name = "mgo-cubes"
+contam = 2e-4
+
+[[part]]
+box = [[-5000, -5000, 0], [5000, 5000, 10]]
+amorphous = [[6, 100]]
+
+[[part]]
+box = [[-10, -10, 10], [10, 10, 30]]
+rocksalt = [12, 8, 0.4212]
+zone = [1, 0, 0]
+repeat = { n = 150, xy = [[-3000, -3000], [3000, 3000]] }

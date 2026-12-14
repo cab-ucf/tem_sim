@@ -1,0 +1,31 @@
+# Lab 2: focus and objective stigmation on a-C using the live FFT (Thon rings).
+scene = "a-c"
+tutorial = true
+steps = 40
+every = 20
+[controls]
+mag = 2e5
+"obj.focus" = -500e-9
+"c2" = 21.4
+exposure = 2.0
+[[event]]
+t = 0.3
+key = "fault.a1_x"
+value = 150e-9
+
+[[goal]]
+key = "obs.a1"
+max = 2e-09
+hold = 2.0
+knob = "obj.stig_x"
+text = "Stigmate the objective"
+why = "The live FFT (left monitor) shows Thon rings: the CTF zeros. Elliptical rings = astigmatism. Turn STIG [O], both axes, until they are round."
+
+[[goal]]
+key = "obs.defocus"
+min = -1.5e-07
+max = -5e-08
+hold = 2.0
+knob = "obj.focus"
+text = "Walk towards focus (-50 to -150 nm)"
+why = "FOCUS [F]: the rings spread outwards as defocus shrinks; at exact focus they vanish and so does the contrast of this weak phase object."

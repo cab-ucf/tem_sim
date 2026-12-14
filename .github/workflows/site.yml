@@ -1,0 +1,37 @@
+# Publish the single-file browser builds to https://cab-ucf.github.io/tem/ and /tem/talos/ on a v* tag or
+# Actions > site > Run. Secret SITE_DEPLOY_KEY: private half of a deploy key with write access to
+# cab-ucf/cab-ucf.github.io only. The key lives in a job that runs no code from this repo: build compiles, publish copies.
+name: site
+on:
+  push: { tags: ['v*'] }
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: site }
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { persist-credentials: false }
+      - run: cargo test --release --workspace --exclude tem-view
+      - run: docker build -f Containerfile -o dist .
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with: { name: tem-pages, path: dist/, if-no-files-found: error }
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { repository: cab-ucf/cab-ucf.github.io, ssh-key: '${{ secrets.SITE_DEPLOY_KEY }}', path: site }
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with: { name: tem-pages, path: site }
+      - working-directory: site
+        run: |
+          git add tem
+          git diff --cached --quiet && exit
+          git -c user.name=tem_sim -c user.email=tem_sim@users.noreply.github.com \
+            commit -qm "tem pages from $GITHUB_REPOSITORY $GITHUB_REF_NAME (${GITHUB_SHA::7})"
+          git push

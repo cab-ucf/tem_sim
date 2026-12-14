@@ -1,0 +1,1114 @@
+# Instrument: JEOL-2100-class LaB6 200 kV. Placed in a room (rooms/*.toml). Metres, y up, optical axis at x = z = 0,
+# operator faces -z. Azimuth az (deg): 0 = +x (right), 90 = +z (towards operator).
+# Optical planes match tem-column Geometry: virtual source 1.85, C1 1.75, C2 1.65, specimen 1.55.
+# Proportions are representative; edit to match your instrument (this file is the twin's body).
+#
+# kinds (lathe kinds revolve about the axis; dy and pts are relative to y):
+#   ring      r = [r0, r1], h = [dy0, dy1], arc = [deg0, deg1] (optional)
+#   lathe     pts = closed (r, dy) profile, arc optional
+#   lens      r (outer), h, bore, gap -> soft-iron yoke + copper coil + pole pieces
+#   stack     n electrodes, r, t (thickness), span = [y0, y1] (absolute)
+#   multipole n poles at radius r, radial length len, width w
+#   aperture  az: Mo strip on a drive rod through the column wall
+#   box       size, at, rot = [yaw, pitch] deg
+#   rod       from, to, r
+#   screen    tex (1 image, 2 FFT), at, size (quad) or disk (radius, horizontal), rot
+# group: gun condenser objective imaging viewing camera vacuum explode + cut; room never does;
+#        wall: room surface hidden while the camera is on its far side (orbiting outside the room);
+#        cover: enclosure panel, shown only in the seat view without cutaway or explode.
+# ctl/ref: glow = |control| / ref (lens excitation, filament); lit: constant glow; glow: its colour.
+# info: shown on click and as a cutaway label.
+specimen = 1.55
+scope = "jeol-2100"      # physics preset (tem::Scope::named)
+room = "teaching-lab"    # default room
+# Viewing window: hold Space to lean in from the seat, binoculars' eye, screen centre.
+window = { lean = [0.0, 1.10, 0.52], bino = [0.0, 1.06, 0.30], screen = [0.0, 0.862, 0.0] }
+
+[palette]
+paint = [0.80, 0.80, 0.76]
+iron = [0.40, 0.41, 0.44]
+steel = [0.66, 0.67, 0.70]
+copper = [0.78, 0.42, 0.22]
+ceramic = [0.93, 0.92, 0.87]
+epoxy = [0.86, 0.72, 0.40]
+moly = [0.72, 0.72, 0.75]
+lab6 = [0.42, 0.25, 0.55]
+glass = [0.60, 0.80, 0.75]
+phosphor = [0.60, 1.00, 0.45]
+black = [0.07, 0.07, 0.08]
+floor = [0.30, 0.31, 0.33]
+wall = [0.62, 0.63, 0.62]
+desk = [0.50, 0.46, 0.40]
+dark = [0.18, 0.19, 0.21]
+hose = [0.20, 0.35, 0.80]
+pcb = [0.10, 0.40, 0.20]
+wood = [0.45, 0.32, 0.20]
+
+# ---------------------------------------------------------------- gun
+[[part]]
+name = "HT cable receptacle"
+group = "gun"
+kind = "rod"
+from = [0, 2.48, 0]
+to = [0, 2.67, 0]
+r = 0.035
+color = "black"
+
+[[part]]
+name = "Gun tank"
+group = "gun"
+info = "Grounded, SF6-filled vessel around the gun. Holds the HT insulator, cathode, Wehnelt and accelerator."
+y = 1.86
+kind = "lathe"
+pts = [[0.006, 0], [0.16, 0], [0.16, 0.56], [0.075, 0.56], [0.075, 0.54], [0.15, 0.54], [0.15, 0.02], [0.006, 0.02]]
+color = "paint"
+bolts = [16, 0.14, 2.42]
+
+[[part]]
+name = "HT insulator"
+group = "gun"
+info = "Epoxy/ceramic cone carrying -200 kV and the filament supply into the gun."
+y = 2.22
+kind = "lathe"
+pts = [[0, 0], [0.07, 0], [0.07, 0.008], [0.036, 0.014], [0.0383, 0.02], [0.0463, 0.026], [0.0463, 0.03], [0.0383, 0.036], [0.0417, 0.04], [0.0497, 0.046], [0.0497, 0.05], [0.0417, 0.056], [0.045, 0.06], [0.053, 0.066], [0.053, 0.07], [0.045, 0.076], [0.0483, 0.08], [0.0563, 0.086], [0.0563, 0.09], [0.0483, 0.096], [0.0517, 0.1], [0.0597, 0.106], [0.0597, 0.11], [0.0517, 0.116], [0.055, 0.12], [0.063, 0.126], [0.063, 0.13], [0.055, 0.136], [0.0583, 0.14], [0.0663, 0.146], [0.0663, 0.15], [0.0583, 0.156], [0.0617, 0.16], [0.0697, 0.166], [0.0697, 0.17], [0.0617, 0.176], [0.065, 0.18], [0.065, 0.26], [0, 0.26]]
+color = "epoxy"
+
+[[part]]
+name = "Filament mount"
+group = "gun"
+y = 2.19
+kind = "ring"
+r = [0, 0.018]
+h = [0, 0.03]
+color = "ceramic"
+
+[[part]]
+name = "LaB6 cathode"
+group = "gun"
+info = "Thermionic emitter (LaB6 crystal on a carbon heater). FILAMENT [H] heats it; emission saturates."
+y = 2.17
+kind = "lathe"
+pts = [[0, 0], [0.0015, 0.004], [0.0015, 0.02], [0, 0.02]]
+color = "lab6"
+ctl = "gun.heat"
+ref = 1.1
+glow = [1.0, 0.75, 0.45]
+
+[[part]]
+name = "Wehnelt"
+group = "gun"
+info = "Bias cup a few hundred volts below the cathode; focuses the emission into the gun crossover (the effective source)."
+y = 2.155
+kind = "lathe"
+pts = [[0.0012, 0], [0.026, 0], [0.026, 0.065], [0.022, 0.065], [0.022, 0.004], [0.0012, 0.004]]
+color = "steel"
+metal = 0.7
+
+[[part]]
+name = "Accelerator electrodes"
+group = "gun"
+info = "Eight-stage accelerating tube: 200 kV divided across ring electrodes."
+kind = "stack"
+n = 8
+r = [0.006, 0.06]
+t = 0.003
+span = [1.93, 2.13]
+color = "steel"
+metal = 0.7
+
+[[part]]
+name = "Accelerator insulator"
+group = "gun"
+y = 1.90
+kind = "ring"
+r = [0.06, 0.07]
+h = [0, 0.32]
+color = "ceramic"
+
+[[part]]
+name = "Anode"
+group = "gun"
+info = "Grounded final electrode; electrons leave at the full HT. The condensers image the gun crossover formed just below the Wehnelt."
+y = 1.885
+kind = "ring"
+r = [0.0015, 0.15]
+h = [0, 0.015]
+color = "steel"
+metal = 0.7
+
+[[part]]
+name = "Gun ion pump"
+group = "vacuum"
+info = "Sputter-ion pump keeping the gun near 1e-5 Pa."
+y = 2.05
+kind = "box"
+size = [0.14, 0.20, 0.12]
+at = [0.28, 2.05, -0.04]
+color = "paint"
+
+[[part]]
+name = "Gun pump port"
+group = "vacuum"
+y = 2.05
+kind = "rod"
+from = [0.158, 2.05, -0.04]
+to = [0.21, 2.05, -0.04]
+r = 0.03
+color = "steel"
+
+[[part]]
+name = "Gun deflectors"
+group = "gun"
+info = "Gun alignment coils: GUN TILT [G] centres the emission cone on the axis (brightness), GUN SHIFT [U] centres the crossover (beam stays put when SPOT changes)."
+y = 1.79
+kind = "ring"
+r = [0.012, 0.08]
+h = [0, 0.02]
+color = "copper"
+ctl = "gun.tilt_x"
+ref = 0.002
+
+[[part]]
+name = "Gun alignment housing"
+group = "gun"
+y = 1.78
+kind = "ring"
+r = [0.08, 0.09]
+h = [0, 0.05]
+color = "paint"
+
+# ---------------------------------------------------------------- condenser
+
+[[part]]
+name = "C1 lens"
+group = "condenser"
+info = "First condenser: demagnifies the crossover. SPOT [P] sets its excitation (spot size)."
+y = 1.75
+kind = "lens"
+r = 0.12
+h = 0.06
+bore = 0.005
+gap = 0.008
+color = "paint"
+ctl = "c1"
+ref = 120
+
+[[part]]
+name = "C1-C2 spacer"
+group = "condenser"
+y = 1.675
+kind = "ring"
+r = [0.10, 0.11]
+h = [0, 0.045]
+color = "paint"
+
+[[part]]
+name = "C2 lens"
+group = "condenser"
+info = "Second condenser: converges or spreads the beam on the specimen. INTENSITY [I]."
+y = 1.65
+kind = "lens"
+r = 0.12
+h = 0.05
+bore = 0.005
+gap = 0.008
+color = "paint"
+ctl = "c2"
+ref = 25
+
+[[part]]
+name = "Condenser aperture"
+group = "condenser"
+info = "Mo strip below C2; limits beam convergence and current. COND AP [C] centres it."
+y = 1.6075
+kind = "aperture"
+az = 45
+port = [0.1, 0.125, 1.59, 1.625]
+
+[[part]]
+name = "Condenser stigmator"
+group = "condenser"
+info = "Octupole: corrects C2 astigmatism so the beam spreads as a circle, not an ellipse. COND STIG [K]."
+y = 1.611
+kind = "multipole"
+n = 8
+r = 0.016
+len = 0.012
+w = 0.005
+color = "copper"
+ctl = "cond.stig_x"
+ref = 0.2
+
+[[part]]
+name = "Beam deflector (upper)"
+group = "condenser"
+info = "Double deflector, stage 1. BEAM SHIFT [B] and BEAM TILT [T] each drive both stages with fixed ratios (pivot points)."
+y = 1.600
+kind = "ring"
+r = [0.01, 0.1]
+h = [0, 0.006]
+color = "copper"
+ctl = "beam.shift_x"
+ref = 1e-7
+
+[[part]]
+name = "Beam deflector (lower)"
+info = "Double deflector, stage 2: the ratio to stage 1 decides whether the beam shifts or pivots about the specimen."
+group = "condenser"
+y = 1.592
+kind = "ring"
+r = [0.01, 0.1]
+h = [0, 0.006]
+color = "copper"
+ctl = "beam.tilt_x"
+ref = 0.002
+
+[[part]]
+name = "C2-objective spacer"
+group = "condenser"
+y = 1.59
+kind = "ring"
+r = [0.10, 0.11]
+h = [0, 0.035]
+color = "paint"
+
+# ---------------------------------------------------------------- objective + stage
+arc = [53, 397]
+
+[[part]]
+name = "Objective lens"
+group = "objective"
+info = "Strongest lens (always fully excited); the specimen sits in its pole-piece gap. Cs (1.0 mm), Cc and FOCUS [F] set the contrast transfer function."
+y = 1.55
+kind = "lens"
+r = 0.16
+h = 0.08
+bore = 0.0035
+gap = 0.010
+color = "paint"
+lit = 1.0
+posts = [60, 100, 210, 250, 330]
+bolts = [12, 0.145, 1.59]
+
+[[part]]
+name = "Specimen grid"
+group = "objective"
+info = "3 mm Cu grid carrying the sample, held in the pole-piece gap (tiny at true scale)."
+y = 1.55
+kind = "ring"
+r = [0, 0.0015]
+h = [-0.0001, 0.0001]
+color = "copper"
+
+[[part]]
+name = "Specimen holder"
+group = "objective"
+info = "Side-entry rod; the goniometer moves it in X/Y/Z [X, Z] and tilts it about its own axis (alpha) and across (beta) [R]. F9: exchange specimen."
+y = 1.55
+kind = "rod"
+from = [0.0015, 1.55, 0]
+to = [0.46, 1.55, 0]
+r = 0.0035
+color = "steel"
+metal = 0.8
+
+[[part]]
+name = "Holder handle"
+group = "objective"
+y = 1.55
+kind = "rod"
+from = [0.46, 1.55, 0]
+to = [0.60, 1.55, 0]
+r = 0.013
+color = "black"
+
+[[part]]
+name = "Goniometer"
+group = "objective"
+info = "Eucentric side-entry stage: motors drive holder position and tilt."
+y = 1.55
+kind = "rod"
+from = [0.16, 1.55, 0]
+to = [0.40, 1.55, 0]
+r = 0.075
+color = "paint"
+bore = 0.0045
+
+[[part]]
+name = "Goniometer motor"
+group = "objective"
+y = 1.55
+kind = "box"
+size = [0.12, 0.10, 0.10]
+at = [0.3, 1.675, 0]
+color = "dark"
+
+[[part]]
+name = "Airlock"
+group = "objective"
+info = "Pre-pumped chamber for specimen exchange (F9): withdraw, pump, insert (~10 s here); column valves stay shut meanwhile."
+y = 1.55
+kind = "rod"
+from = [0.40, 1.55, 0]
+to = [0.46, 1.55, 0]
+r = 0.03
+color = "steel"
+bore = 0.0045
+
+[[part]]
+name = "Objective aperture"
+group = "objective"
+info = "In the back focal plane: blocks scattered beams, sets image contrast and resolution cut-off [2]."
+y = 1.5459
+kind = "aperture"
+az = 135
+
+[[part]]
+name = "Cold trap dewar"
+group = "objective"
+info = "LN2 anticontaminator: cold blades around the specimen trap hydrocarbons. COLD TRAP [8]: filled = contamination 10x slower."
+y = 1.55
+kind = "rod"
+from = [-0.36, 1.47, 0.12]
+to = [-0.36, 1.80, 0.12]
+r = 0.065
+color = "steel"
+metal = 0.6
+
+[[part]]
+name = "Cold finger"
+group = "objective"
+y = 1.55
+kind = "rod"
+from = [-0.3, 1.551, 0.1]
+to = [-0.004, 1.551, 0.002]
+r = 0.0035
+color = "copper"
+
+[[part]]
+name = "Objective stigmator"
+group = "objective"
+info = "Octupole correcting twofold astigmatism A1. STIG [O]."
+y = 1.502
+kind = "multipole"
+n = 8
+r = 0.012
+len = 0.010
+w = 0.004
+color = "copper"
+ctl = "obj.stig_x"
+ref = 5e-8
+
+[[part]]
+name = "Image shift coils"
+info = "IMAGE SHIFT [J]: moves the image below the specimen without moving the beam (or irradiating new area)."
+group = "objective"
+y = 1.494
+kind = "ring"
+r = [0.01, 0.085]
+h = [0, 0.006]
+color = "copper"
+ctl = "image.shift_x"
+ref = 1e-07
+
+[[part]]
+name = "Objective-IL spacer"
+group = "objective"
+y = 1.475
+kind = "ring"
+r = [0.085, 0.095]
+h = [0, 0.035]
+color = "paint"
+
+# ---------------------------------------------------------------- imaging system
+arc = [208, 552]
+
+[[part]]
+name = "SA aperture"
+group = "imaging"
+info = "Selected-area aperture in the first image plane: picks the region for diffraction [3]."
+y = 1.486
+kind = "aperture"
+az = 200
+port = [0.085, 0.11, 1.475, 1.51]
+
+[[part]]
+name = "Intermediate lens 1"
+group = "imaging"
+info = "Diffraction lens: images the first image (image mode) or the back focal plane (DIFF [1]). Glow = excitation from the F6 ray solution."
+y = 1.455
+kind = "lens"
+r = 0.10
+h = 0.04
+bore = 0.004
+gap = 0.006
+color = "paint"
+lit = 0.3
+ctl = "lens.il"
+ref = 60
+
+[[part]]
+name = "Intermediate lens 2"
+info = "Intermediate lenses share the magnification with IL1; here they act as one effective lens."
+group = "imaging"
+y = 1.415
+kind = "lens"
+r = 0.10
+h = 0.04
+bore = 0.004
+gap = 0.006
+color = "paint"
+lit = 0.3
+ctl = "lens.il"
+ref = 60
+
+[[part]]
+name = "Intermediate lens 3"
+info = "Intermediate lenses share the magnification with IL1; here they act as one effective lens."
+group = "imaging"
+y = 1.375
+kind = "lens"
+r = 0.10
+h = 0.04
+bore = 0.004
+gap = 0.006
+color = "paint"
+lit = 0.3
+ctl = "lens.il"
+ref = 60
+
+[[part]]
+name = "IL-projector spacer"
+group = "imaging"
+y = 1.32
+kind = "ring"
+r = [0.085, 0.095]
+h = [0, 0.035]
+color = "paint"
+
+[[part]]
+name = "Projector lens"
+group = "imaging"
+info = "Final magnification onto the screen; MAG / CAM L [M] retunes intermediate + projector together."
+y = 1.29
+kind = "lens"
+r = 0.11
+h = 0.06
+bore = 0.005
+gap = 0.008
+color = "paint"
+lit = 0.3
+ctl = "lens.p"
+ref = 60
+
+[[part]]
+name = "Projector chamber"
+group = "imaging"
+y = 1.17
+kind = "ring"
+r = [0.10, 0.11]
+h = [0, 0.09]
+color = "paint"
+
+[[part]]
+name = "Viewing chamber"
+group = "viewing"
+info = "Lead-shielded chamber with the fluorescent screen; you look in through the lead-glass window."
+y = 0.82
+kind = "ring"
+r = [0.24, 0.26]
+h = [0, 0.33]
+arc = [120, 420]
+color = "paint"
+
+[[part]]
+name = "Window sill"
+group = "viewing"
+y = 0.82
+kind = "ring"
+r = [0.24, 0.26]
+h = [0, 0.10]
+arc = [60, 120]
+color = "paint"
+
+[[part]]
+name = "Window lintel"
+group = "viewing"
+y = 0.82
+kind = "ring"
+r = [0.24, 0.26]
+h = [0.3, 0.33]
+arc = [60, 120]
+color = "paint"
+
+[[part]]
+name = "Chamber lid"
+group = "viewing"
+y = 1.15
+kind = "ring"
+r = [0.1, 0.26]
+h = [0, 0.02]
+color = "paint"
+bolts = [12, 0.235, 1.17]
+
+[[part]]
+name = "Chamber floor"
+group = "viewing"
+y = 0.80
+kind = "ring"
+r = [0.04, 0.26]
+h = [0, 0.02]
+color = "paint"
+
+[[part]]
+name = "Lead-glass window"
+group = "viewing"
+y = 0.82
+kind = "ring"
+r = [0.246, 0.254]
+h = [0.10, 0.30]
+arc = [60, 120]
+color = "glass"
+alpha = 0.18
+
+[[part]]
+name = "Fluorescent screen"
+group = "viewing"
+info = "ZnS:Cu phosphor plate; glows green where electrons land. SCREEN [7] lifts it so the beam reaches the camera."
+y = 0.86
+kind = "screen"
+tex = 3
+at = [0, 0.862, 0]
+disk = 0.11
+color = "phosphor"
+lifts = true
+
+[[part]]
+name = "Screen plate"
+group = "viewing"
+y = 0.855
+kind = "ring"
+r = [0, 0.115]
+h = [0, 0.006]
+color = "dark"
+lifts = true
+
+[[part]]
+name = "Binocular (left)"
+group = "viewing"
+y = 1.15
+kind = "rod"
+from = [-0.035, 1.21, 0.37]
+to = [-0.0275, 1.1425, 0.291]
+r = 0.013
+color = "black"
+
+[[part]]
+name = "Binocular (right)"
+group = "viewing"
+info = "10x binoculars for focusing on the small screen."
+y = 1.15
+kind = "rod"
+from = [0.035, 1.21, 0.37]
+to = [0.0275, 1.1425, 0.291]
+r = 0.013
+color = "black"
+
+# ---------------------------------------------------------------- camera
+[[part]]
+name = "Camera housing"
+group = "camera"
+info = "Bottom-mount CCD: scintillator -> fibre-optic plate -> cooled sensor. Feeds the right monitor."
+y = 0.58
+kind = "lathe"
+pts = [[0.10, 0], [0.12, 0], [0.12, 0.20], [0.13, 0.20], [0.13, 0.22], [0.035, 0.22], [0.035, 0.20], [0.10, 0.20]]
+color = "dark"
+metal = 0.4
+
+[[part]]
+name = "Scintillator"
+group = "camera"
+info = "Converts electrons to light; its point spread sets the detector MTF."
+y = 0.58
+kind = "ring"
+r = [0, 0.04]
+h = [0.195, 0.2]
+color = "ceramic"
+
+[[part]]
+name = "Fibre-optic plate"
+group = "camera"
+y = 0.58
+kind = "ring"
+r = [0, 0.03]
+h = [0.165, 0.195]
+color = "glass"
+
+[[part]]
+name = "CCD sensor"
+group = "camera"
+info = "Cooled CCD behind the scintillator: adds read noise and clips at full well; a focused beam burns the scintillator. Shot noise is the beam's own counting statistics."
+y = 0.743
+kind = "box"
+size = [0.028, 0.003, 0.028]
+at = [0, 0.7435, 0]
+color = [0.15, 0.20, 0.45]
+metal = 0.8
+
+[[part]]
+name = "Peltier cooler"
+group = "camera"
+y = 0.73
+kind = "box"
+size = [0.04, 0.02, 0.04]
+at = [0, 0.732, 0]
+color = "ceramic"
+
+[[part]]
+name = "Camera electronics"
+group = "camera"
+y = 0.677
+kind = "box"
+size = [0.14, 0.09, 0.14]
+at = [0, 0.677, 0]
+color = "pcb"
+
+# ---------------------------------------------------------------- vacuum + services
+[[part]]
+name = "Column ion pump"
+group = "vacuum"
+info = "Sputter-ion pump for the specimen region."
+y = 1.215
+kind = "box"
+size = [0.22, 0.24, 0.14]
+at = [0, 1.215, -0.36]
+color = "paint"
+
+[[part]]
+name = "Column pump manifold"
+group = "vacuum"
+y = 1.215
+kind = "rod"
+from = [0, 1.215, -0.105]
+to = [0, 1.215, -0.27]
+r = 0.035
+color = "steel"
+
+[[part]]
+name = "Rotary pump"
+group = "room"
+kind = "box"
+size = [0.36, 0.30, 0.22]
+at = [1.45, 0.15, -1.25]
+color = "paint"
+
+[[part]]
+name = "Column base"
+group = "room"
+info = "Anti-vibration base; carries the column and lower vacuum system."
+kind = "box"
+size = [0.80, 0.58, 0.70]
+at = [0, 0.29, -0.06]
+color = "paint"
+
+# ---------------------------------------------------------------- services beside the column
+[[part]]
+name = "HT tank"
+group = "room"
+info = "Oil-insulated Cockcroft-Walton generator: makes the accelerating voltage, HT [V] (80-200 kV)."
+kind = "rod"
+from = [-1.6, 0, -1.3]
+to = [-1.6, 1.2, -1.3]
+r = 0.33
+color = "paint"
+
+[[part]]
+name = "Lens and HT supplies"
+group = "room"
+info = "Stabilised current supplies for every lens and deflector (ppm stability)."
+kind = "box"
+size = [1.8, 1.9, 0.6]
+at = [1.6, 0.95, -1.85]
+color = "dark"
+
+[[part]]
+name = "Chiller"
+group = "room"
+kind = "box"
+size = [0.6, 0.9, 0.6]
+at = [2.4, 0.45, -0.6]
+color = "paint"
+
+[[part]]
+name = "LN2 storage dewar"
+group = "room"
+kind = "rod"
+from = [-1.7, 0, 1.0]
+to = [-1.7, 0.70, 1.0]
+r = 0.22
+color = "steel"
+metal = 0.6
+
+[[part]]
+name = "Camera cooling fins"
+group = "camera"
+kind = "stack"
+n = 7
+r = [0.12, 0.138]
+t = 0.004
+span = [0.6, 0.76]
+color = "dark"
+pattern = "turned"
+info = "Heat-sink fins of the camera housing (the Peltier cooler dumps the CCD's heat here)."
+
+[[part]]
+name = "Gun ion pump HV feedthrough"
+group = "vacuum"
+kind = "rod"
+from = [0.35, 2.11, -0.04]
+to = [0.42, 2.11, -0.04]
+r = 0.012
+color = "black"
+
+[[part]]
+name = "Column ion pump HV feedthrough"
+group = "vacuum"
+kind = "rod"
+from = [0, 1.335, -0.36]
+to = [0, 1.4, -0.36]
+r = 0.014
+color = "black"
+
+[[part]]
+name = "Column pump flange"
+group = "vacuum"
+kind = "rod"
+from = [0, 1.215, -0.27]
+to = [0, 1.215, -0.29]
+r = 0.058
+color = "steel"
+info = "ConFlat flange: a knife edge bites into a copper gasket for an all-metal UHV seal."
+
+[[part]]
+name = "Eyepiece (left)"
+group = "viewing"
+kind = "rod"
+from = [-0.035, 1.21, 0.37]
+to = [-0.04, 1.245, 0.405]
+r = 0.018
+color = "black"
+
+[[part]]
+name = "Eyepiece (right)"
+group = "viewing"
+kind = "rod"
+from = [0.035, 1.21, 0.37]
+to = [0.04, 1.245, 0.405]
+r = 0.018
+color = "black"
+
+[[part]]
+name = "Supplies front panel"
+group = "room"
+kind = "box"
+size = [1.7, 0.5, 0.02]
+at = [1.6, 1.55, -1.54]
+color = "black"
+
+[[part]]
+name = "Gun valve"
+group = "gun"
+kind = "ring"
+y = 1.83
+r = [0.006, 0.09]
+h = [0, 0.03]
+color = "steel"
+info = "Gate valve (shown open): isolates the gun vacuum during specimen exchange or a vacuum fault, so the LaB6 crystal never sees air."
+
+[[part]]
+name = "Gun valve actuator"
+group = "gun"
+kind = "box"
+size = [0.07, 0.026, 0.12]
+at = [0, 1.845, -0.15]
+color = "dark"
+info = "Pneumatic actuator that slides the gate across the bore."
+
+[[part]]
+name = "Column liner (gun-C2)"
+group = "condenser"
+kind = "ring"
+y = 1.609
+r = [0.0025, 0.003]
+h = [0, 0.275]
+color = "steel"
+fillet = 0.0002
+info = "Beam tube: keeps the column vacuum clean and shields the beam; broken only where an aperture or the specimen must reach the axis."
+
+[[part]]
+name = "Column liner (C2-objective)"
+group = "condenser"
+kind = "ring"
+y = 1.556
+r = [0.0025, 0.003]
+h = [0, 0.05]
+color = "steel"
+fillet = 0.0002
+info = "Beam tube: keeps the column vacuum clean and shields the beam; broken only where an aperture or the specimen must reach the axis."
+
+[[part]]
+name = "Column liner (objective-SA)"
+group = "imaging"
+kind = "ring"
+y = 1.488
+r = [0.0025, 0.003]
+h = [0, 0.056]
+color = "steel"
+fillet = 0.0002
+info = "Beam tube: keeps the column vacuum clean and shields the beam; broken only where an aperture or the specimen must reach the axis."
+
+[[part]]
+name = "Column liner (SA-projector)"
+group = "imaging"
+kind = "ring"
+y = 1.17
+r = [0.0025, 0.003]
+h = [0, 0.314]
+color = "steel"
+fillet = 0.0002
+info = "Beam tube: keeps the column vacuum clean and shields the beam; broken only where an aperture or the specimen must reach the axis."
+
+[[part]]
+name = "Gun ion pump magnet (front)"
+group = "vacuum"
+kind = "box"
+size = [0.12, 0.17, 0.02]
+at = [0.28, 2.05, 0.03]
+color = "black"
+info = "Permanent magnet: confines the Penning discharge that buries gas in the titanium cathodes."
+
+[[part]]
+name = "Gun ion pump magnet (back)"
+group = "vacuum"
+kind = "box"
+size = [0.12, 0.17, 0.02]
+at = [0.28, 2.05, -0.11]
+color = "black"
+info = "Permanent magnet: confines the Penning discharge that buries gas in the titanium cathodes."
+
+[[part]]
+name = "Column ion pump magnet (left)"
+group = "vacuum"
+kind = "box"
+size = [0.02, 0.2, 0.12]
+at = [-0.12, 1.215, -0.36]
+color = "black"
+info = "Permanent magnet of the column ion pump."
+
+[[part]]
+name = "Column ion pump magnet (right)"
+group = "vacuum"
+kind = "box"
+size = [0.02, 0.2, 0.12]
+at = [0.12, 1.215, -0.36]
+color = "black"
+info = "Permanent magnet of the column ion pump."
+
+[[part]]
+name = "Turbo pump"
+group = "room"
+kind = "rod"
+from = [0.62, 0.0, -0.25]
+to = [0.62, 0.40, -0.25]
+r = 0.075
+color = "steel"
+info = "Turbomolecular pump: rotor blades at ~1000 Hz knock gas molecules down to the rotary pump; pumps the camera/viewing chamber."
+
+[[part]]
+name = "Turbo pump inlet flange"
+group = "room"
+kind = "rod"
+from = [0.62, 0.40, -0.25]
+to = [0.62, 0.44, -0.25]
+r = 0.1
+color = "steel"
+
+[[part]]
+name = "Turbo pump controller"
+group = "room"
+kind = "box"
+size = [0.16, 0.08, 0.12]
+at = [0.62, 0.04, -0.4]
+color = "dark"
+
+[[part]]
+name = "Turbo line (riser)"
+group = "room"
+kind = "rod"
+from = [0.62, 0.44, -0.25]
+to = [0.62, 0.94, -0.25]
+r = 0.03
+color = "steel"
+info = "High-vacuum line from the turbo pump to the viewing chamber."
+
+[[part]]
+name = "Turbo line (to chamber)"
+group = "room"
+kind = "rod"
+from = [0.62, 0.92, -0.25]
+to = [0.243, 0.92, -0.098]
+r = 0.03
+color = "steel"
+
+[[part]]
+name = "Cooling manifold (supply)"
+group = "condenser"
+kind = "rod"
+from = [-0.1839, 1.27, -0.1543]
+to = [-0.1839, 1.77, -0.1543]
+r = 0.009
+color = "steel"
+info = "Water manifold: every lens coil dissipates tens of watts; stable water temperature keeps the lens currents (and focus) stable."
+
+[[part]]
+name = "Cooling manifold (return)"
+group = "condenser"
+kind = "rod"
+from = [-0.1377, 1.27, -0.1966]
+to = [-0.1377, 1.77, -0.1966]
+r = 0.009
+color = "steel"
+info = "Water manifold: every lens coil dissipates tens of watts; stable water temperature keeps the lens currents (and focus) stable."
+
+[[part]]
+name = "Specimen chamber wall"
+group = "objective"
+kind = "ring"
+y = 1.55
+r = [0.152, 0.16]
+h = [-0.005, 0.005]
+color = "steel"
+fillet = 0.0005
+info = "Closes the pole-piece gap: the holder, cold finger and objective aperture enter through sealed ports."
+
+[[part]]
+name = "Condenser stigmator yoke"
+group = "condenser"
+kind = "ring"
+y = 1.6085
+r = [0.028, 0.1]
+h = [0, 0.005]
+color = "iron"
+info = "Return yoke carrying the eight stigmator poles."
+
+[[part]]
+name = "Screen hinge bracket"
+group = "viewing"
+kind = "box"
+size = [0.04, 0.006, 0.123]
+at = [0, 0.858, -0.1765]
+color = "steel"
+info = "The viewing screen pivots here when lifted (SCREEN [7])."
+
+[[part]]
+name = "Binocular mount"
+group = "viewing"
+kind = "box"
+size = [0.1, 0.03, 0.036]
+at = [0, 1.14, 0.278]
+color = "dark"
+info = "Holds the binocular viewer against the window lintel."
+
+[[part]]
+name = "HT cable"
+group = "room"
+kind = "cable"
+pts = [[0, 2.67, 0], [0, 2.8, 0], [-0.35, 2.93, -0.3], [-1.15, 2.9, -0.95], [-1.6, 2.55, -1.3], [-1.6, 1.2, -1.3]]
+r = 0.03
+color = "black"
+info = "Shielded high-tension cable from the Cockcroft-Walton tank to the gun (-200 kV on the core)."
+
+[[part]]
+name = "Foreline"
+group = "room"
+kind = "cable"
+pts = [[0.697, 0.1, -0.25], [0.85, 0.08, -0.28], [1.3, 0.06, -0.55], [1.45, 0.1, -0.95], [1.45, 0.12, -1.14]]
+r = 0.02
+color = "hose"
+info = "Foreline: the turbo pump's exhaust, backed by the rotary pump."
+
+[[part]]
+name = "Cooling hose (supply)"
+group = "room"
+kind = "cable"
+pts = [[-0.1839, 1.27, -0.1543], [-0.1839, 1.22, -0.2143], [-0.1839, 1.1, -0.5], [-0.1839, 0.2, -0.5], [-0.0639, 0.03, -0.5], [1.2, 0.03, -0.5], [2.1, 0.03, -0.5]]
+r = 0.008
+color = "hose"
+info = "Cooling water to and from the chiller (lens coils dissipate tens of watts; their temperature sets focus stability)."
+
+[[part]]
+name = "Cooling hose (return)"
+group = "room"
+kind = "cable"
+pts = [[-0.1377, 1.27, -0.1966], [-0.1377, 1.22, -0.2566], [-0.1377, 1.1, -0.56], [-0.1377, 0.2, -0.56], [-0.0177, 0.03, -0.56], [1.2, 0.03, -0.56], [2.1, 0.03, -0.56]]
+r = 0.008
+color = "hose"
+info = "Cooling water to and from the chiller (lens coils dissipate tens of watts; their temperature sets focus stability)."
+
+[[part]]
+name = "Goniometer motor mount"
+group = "objective"
+kind = "box"
+size = [0.1, 0.014, 0.03]
+at = [0.3, 1.618, 0]
+color = "steel"
+
+# ---------------------------------------------------------------- printed plates
+[[part]]
+name = "Rating plate"
+group = "room"
+kind = "screen"
+tex = 4
+at = [0, 0.45, 0.2908]
+size = [0.32, 0.07]
+uv = [0.0, 0.36, 0.5, 0.469]
+text = """TEMTWIN TT-200
+Transmission electron microscope   200 kV   LaB6"""
+ink = [0.12, 0.12, 0.14]
+plate = [0.74, 0.75, 0.77]
+color = [1, 1, 1]
+info = "Rating plate."
+
+[[part]]
+name = "HT warning"
+group = "room"
+kind = "screen"
+tex = 4
+at = [-1.4216, 0.85, -1.0212]
+rot = [32.62, 0]
+size = [0.16, 0.1]
+bend = 0.331
+uv = [0.5, 0.36, 1.0, 0.6725]
+text = """DANGER
+HIGH VOLTAGE   200 kV
+Authorised service only"""
+ink = [0.05, 0.05, 0.05]
+plate = [0.96, 0.78, 0.08]
+color = [1, 1, 1]
+
+[[part]]
+name = "LN2 label"
+group = "objective"
+kind = "screen"
+tex = 4
+at = [-0.3395, 1.7, 0.1827]
+rot = [18.12, 0]
+size = [0.08, 0.05]
+bend = 0.066
+uv = [0.0, 0.48, 0.25, 0.64]
+text = """LN2
+cold trap   -196 °C"""
+ink = [0.08, 0.2, 0.55]
+plate = [0.92, 0.94, 0.97]
+color = [1, 1, 1]
+

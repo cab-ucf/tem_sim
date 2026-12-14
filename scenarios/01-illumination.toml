@@ -1,0 +1,51 @@
+# Lab 1: gun saturation (avoid the false peak), condenser aperture centering, beam centering.
+# Low mag: the beam disk is visible. Spread/condense with c2 (A/S); if the disk walks, the aperture is off (C/V).
+scene = "neuron"
+tutorial = true
+n = 512
+steps = 6
+every = 3
+[controls]
+mag = 2000
+"c2" = 20.95
+"gun.heat" = 0.85   # on the false peak: raise until emission saturates (knee ~1.09)
+[[event]]
+t = 0.0
+key = "fault.cap_x"
+value = 1.5e-5
+
+[[event]]
+t = 0.0
+key = "fault.c2_stig_x"
+value = 0.3
+
+[[goal]]
+key = "obs.emission"
+min = 4.75e-05
+knob = "gun.heat"
+text = "Saturate the filament"
+why = "Raise FILAMENT [H] watching the screen: brightness climbs, dips after a false peak, then plateaus. Stop at the knee."
+
+[[goal]]
+key = "obs.fil_wear"
+max = 1.5
+hold = 2.0
+knob = "gun.heat"
+text = "...without overheating it"
+why = "Past the knee there is no more current, only a shorter cathode life (halves every 3 %)."
+
+[[goal]]
+key = "obs.walk"
+max = 2e-07
+hold = 2.0
+knob = "cond_ap.x"
+text = "Centre the condenser aperture"
+why = "Converge and spread with INTENSITY [I]: an off-axis aperture makes the disk swing sideways. Move COND AP [C] until it grows in place."
+
+[[goal]]
+key = "obs.c2_stig"
+max = 0.03
+hold = 2.0
+knob = "cond.stig_x"
+text = "Make the spread beam round"
+why = "An elliptical beam that flips its long axis through crossover is condenser astigmatism: COND STIG [K] until the disk stays round."

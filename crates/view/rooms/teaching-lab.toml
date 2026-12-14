@@ -1,0 +1,486 @@
+# Teaching lab: the room the JEOL-2100-class column was first drawn in. Metres, y up, floor at y = 0.
+# instrument: where the instrument's optical axis stands; console: where the operator's desk origin
+# (seat 1.22 m in front of it) stands. Both [x, z] in room coordinates; the instrument is placed, not the room.
+instrument = [0, 0]
+console = [0, 0]
+
+[palette]
+paint = [0.80, 0.80, 0.76]
+iron = [0.40, 0.41, 0.44]
+steel = [0.66, 0.67, 0.70]
+copper = [0.78, 0.42, 0.22]
+ceramic = [0.93, 0.92, 0.87]
+epoxy = [0.86, 0.72, 0.40]
+moly = [0.72, 0.72, 0.75]
+lab6 = [0.42, 0.25, 0.55]
+glass = [0.60, 0.80, 0.75]
+phosphor = [0.60, 1.00, 0.45]
+black = [0.07, 0.07, 0.08]
+floor = [0.30, 0.31, 0.33]
+wall = [0.62, 0.63, 0.62]
+desk = [0.50, 0.46, 0.40]
+dark = [0.18, 0.19, 0.21]
+hose = [0.20, 0.35, 0.80]
+pcb = [0.10, 0.40, 0.20]
+wood = [0.45, 0.32, 0.20]
+
+[[part]]
+name = "Floor"
+group = "wall"
+kind = "box"
+size = [7, 0.02, 7]
+at = [0, -0.01, 0]
+color = "floor"
+
+[[part]]
+name = "Back wall"
+group = "wall"
+kind = "box"
+size = [7, 3, 0.1]
+at = [0, 1.5, -2.3]
+color = "wall"
+
+[[part]]
+name = "Front wall"
+group = "wall"
+kind = "box"
+size = [7, 3, 0.1]
+at = [0, 1.5, 3.0]
+color = "wall"
+
+[[part]]
+name = "Left wall"
+group = "wall"
+kind = "box"
+size = [0.1, 3, 7]
+at = [-3.0, 1.5, 0]
+color = "wall"
+
+[[part]]
+name = "Right wall"
+group = "wall"
+kind = "box"
+size = [0.1, 3, 7]
+at = [3.0, 1.5, 0]
+color = "wall"
+
+[[part]]
+name = "Door"
+group = "wall"
+kind = "box"
+size = [0.05, 2.1, 0.95]
+at = [2.925, 1.05, 1.6]
+color = "wood"
+
+[[part]]
+name = "Desk (left)"
+group = "room"
+kind = "box"
+size = [0.92, 0.04, 0.62]
+at = [-0.76, 0.73, 0.36]
+color = "desk"
+
+[[part]]
+name = "Desk (right)"
+group = "room"
+kind = "box"
+size = [0.92, 0.04, 0.62]
+at = [0.76, 0.73, 0.36]
+color = "desk"
+
+[[part]]
+name = "Drawers (left)"
+group = "room"
+kind = "box"
+size = [0.42, 0.71, 0.56]
+at = [-1.0, 0.355, 0.36]
+color = "dark"
+
+[[part]]
+name = "Drawers (right)"
+group = "room"
+kind = "box"
+size = [0.42, 0.71, 0.56]
+at = [1.0, 0.355, 0.36]
+color = "dark"
+
+[[part]]
+name = "FFT monitor"
+group = "room"
+info = "Live FFT of the camera image (Thon rings, astigmatism, drift). Click: enlarge."
+kind = "box"
+size = [0.50, 0.32, 0.03]
+at = [-0.58, 1.08, 0.13]
+rot = [22, 0]
+color = "black"
+
+[[part]]
+name = "FFT display"
+group = "room"
+info = "The control PC: lab instructions, readouts, alerts, and the live FFT of the camera image (Thon rings, astigmatism, drift)."
+kind = "screen"
+tex = 5
+at = [-0.574, 1.08, 0.146]
+size = [0.46, 0.28]
+rot = [22, 0]
+color = [1, 1, 1]
+
+[[part]]
+name = "Camera monitor"
+group = "room"
+info = "Live camera image. Click: enlarge."
+kind = "box"
+size = [0.50, 0.32, 0.03]
+at = [0.58, 1.08, 0.13]
+rot = [-22, 0]
+color = "black"
+
+[[part]]
+name = "Camera display"
+group = "room"
+info = "Live camera image. Click: enlarge."
+kind = "screen"
+tex = 1
+at = [0.574, 1.08, 0.146]
+size = [0.46, 0.28]
+rot = [-22, 0]
+color = [1, 1, 1]
+
+[[part]]
+name = "Monitor stand (left)"
+group = "room"
+kind = "rod"
+from = [-0.58, 0.75, 0.10]
+to = [-0.58, 0.93, 0.10]
+r = 0.02
+color = "black"
+
+[[part]]
+name = "Monitor stand (right)"
+group = "room"
+kind = "rod"
+from = [0.58, 0.75, 0.10]
+to = [0.58, 0.93, 0.10]
+r = 0.02
+color = "black"
+
+[[part]]
+name = "Keyboard"
+group = "room"
+kind = "box"
+size = [0.42, 0.02, 0.14]
+at = [0.94, 0.76, 0.56]
+color = "black"
+
+[[part]]
+name = "Chair seat"
+group = "room"
+kind = "box"
+size = [0.48, 0.08, 0.46]
+at = [0, 0.48, 1.12]
+color = "dark"
+
+[[part]]
+name = "Chair back"
+group = "room"
+kind = "box"
+size = [0.46, 0.55, 0.06]
+at = [0, 0.82, 1.38]
+rot = [0, -8]
+color = "dark"
+
+[[part]]
+name = "Chair column"
+group = "room"
+kind = "rod"
+from = [0, 0.05, 1.14]
+to = [0, 0.44, 1.14]
+r = 0.025
+color = "steel"
+
+[[part]]
+name = "Chair base"
+group = "room"
+kind = "box"
+size = [0.62, 0.03, 0.06]
+at = [0, 0.035, 1.14]
+color = "black"
+
+[[part]]
+name = "Chair base 2"
+group = "room"
+kind = "box"
+size = [0.62, 0.03, 0.06]
+at = [0, 0.035, 1.14]
+rot = [60, 0]
+color = "black"
+
+[[part]]
+name = "Chair base 3"
+group = "room"
+kind = "box"
+size = [0.62, 0.03, 0.06]
+at = [0, 0.035, 1.14]
+rot = [120, 0]
+color = "black"
+
+[[part]]
+name = "Ceiling"
+group = "wall"
+kind = "box"
+size = [7, 0.05, 7]
+at = [0, 3.025, 0]
+color = "wall"
+
+[[part]]
+name = "Ceiling light"
+group = "wall"
+kind = "box"
+size = [0.56, 0.02, 0.24]
+at = [-2.1, 2.99, -1.8]
+color = [0.9, 0.9, 0.88]
+lit = 2.0
+glow = [1.0, 0.98, 0.92]
+
+[[part]]
+name = "Ceiling light"
+group = "wall"
+kind = "box"
+size = [0.56, 0.02, 0.24]
+at = [-2.1, 2.99, -0.6]
+color = [0.9, 0.9, 0.88]
+lit = 2.0
+glow = [1.0, 0.98, 0.92]
+
+[[part]]
+name = "Ceiling light"
+group = "wall"
+kind = "box"
+size = [0.56, 0.02, 0.24]
+at = [-2.1, 2.99, 0.6]
+color = [0.9, 0.9, 0.88]
+lit = 2.0
+glow = [1.0, 0.98, 0.92]
+
+[[part]]
+name = "Ceiling light"
+group = "wall"
+kind = "box"
+size = [0.56, 0.02, 0.24]
+at = [-2.1, 2.99, 1.8]
+color = [0.9, 0.9, 0.88]
+lit = 2.0
+glow = [1.0, 0.98, 0.92]
+
+[[part]]
+name = "Ceiling light"
+group = "wall"
+kind = "box"
+size = [0.56, 0.02, 0.24]
+at = [-0.7, 2.99, -1.8]
+color = [0.9, 0.9, 0.88]
+lit = 2.0
+glow = [1.0, 0.98, 0.92]
+
+[[part]]
+name = "Ceiling light"
+group = "wall"
+kind = "box"
+size = [0.56, 0.02, 0.24]
+at = [-0.7, 2.99, -0.6]
+color = [0.9, 0.9, 0.88]
+lit = 2.0
+glow = [1.0, 0.98, 0.92]
+
+[[part]]
+name = "Ceiling light"
+group = "wall"
+kind = "box"
+size = [0.56, 0.02, 0.24]
+at = [-0.7, 2.99, 0.6]
+color = [0.9, 0.9, 0.88]
+lit = 2.0
+glow = [1.0, 0.98, 0.92]
+
+[[part]]
+name = "Ceiling light"
+group = "wall"
+kind = "box"
+size = [0.56, 0.02, 0.24]
+at = [-0.7, 2.99, 1.8]
+color = [0.9, 0.9, 0.88]
+lit = 2.0
+glow = [1.0, 0.98, 0.92]
+
+[[part]]
+name = "Ceiling light"
+group = "wall"
+kind = "box"
+size = [0.56, 0.02, 0.24]
+at = [0.7, 2.99, -1.8]
+color = [0.9, 0.9, 0.88]
+lit = 2.0
+glow = [1.0, 0.98, 0.92]
+
+[[part]]
+name = "Ceiling light"
+group = "wall"
+kind = "box"
+size = [0.56, 0.02, 0.24]
+at = [0.7, 2.99, -0.6]
+color = [0.9, 0.9, 0.88]
+lit = 2.0
+glow = [1.0, 0.98, 0.92]
+
+[[part]]
+name = "Ceiling light"
+group = "wall"
+kind = "box"
+size = [0.56, 0.02, 0.24]
+at = [0.7, 2.99, 0.6]
+color = [0.9, 0.9, 0.88]
+lit = 2.0
+glow = [1.0, 0.98, 0.92]
+
+[[part]]
+name = "Ceiling light"
+group = "wall"
+kind = "box"
+size = [0.56, 0.02, 0.24]
+at = [0.7, 2.99, 1.8]
+color = [0.9, 0.9, 0.88]
+lit = 2.0
+glow = [1.0, 0.98, 0.92]
+
+[[part]]
+name = "Ceiling light"
+group = "wall"
+kind = "box"
+size = [0.56, 0.02, 0.24]
+at = [2.1, 2.99, -1.8]
+color = [0.9, 0.9, 0.88]
+lit = 2.0
+glow = [1.0, 0.98, 0.92]
+
+[[part]]
+name = "Ceiling light"
+group = "wall"
+kind = "box"
+size = [0.56, 0.02, 0.24]
+at = [2.1, 2.99, -0.6]
+color = [0.9, 0.9, 0.88]
+lit = 2.0
+glow = [1.0, 0.98, 0.92]
+
+[[part]]
+name = "Ceiling light"
+group = "wall"
+kind = "box"
+size = [0.56, 0.02, 0.24]
+at = [2.1, 2.99, 0.6]
+color = [0.9, 0.9, 0.88]
+lit = 2.0
+glow = [1.0, 0.98, 0.92]
+
+[[part]]
+name = "Ceiling light"
+group = "wall"
+kind = "box"
+size = [0.56, 0.02, 0.24]
+at = [2.1, 2.99, 1.8]
+color = [0.9, 0.9, 0.88]
+lit = 2.0
+glow = [1.0, 0.98, 0.92]
+
+[[part]]
+name = "Chair back post"
+group = "room"
+kind = "rod"
+from = [0, 0.48, 1.3]
+to = [0, 0.66, 1.37]
+r = 0.016
+color = "steel"
+
+[[part]]
+name = "Chair caster 1"
+group = "room"
+kind = "rod"
+from = [0.29, 0.0, 1.14]
+to = [0.29, 0.02, 1.14]
+r = 0.02
+color = "black"
+
+[[part]]
+name = "Chair caster 2"
+group = "room"
+kind = "rod"
+from = [0.145, 0.0, 1.3911]
+to = [0.145, 0.02, 1.3911]
+r = 0.02
+color = "black"
+
+[[part]]
+name = "Chair caster 3"
+group = "room"
+kind = "rod"
+from = [-0.145, 0.0, 1.3911]
+to = [-0.145, 0.02, 1.3911]
+r = 0.02
+color = "black"
+
+[[part]]
+name = "Chair caster 4"
+group = "room"
+kind = "rod"
+from = [-0.29, 0.0, 1.14]
+to = [-0.29, 0.02, 1.14]
+r = 0.02
+color = "black"
+
+[[part]]
+name = "Chair caster 5"
+group = "room"
+kind = "rod"
+from = [-0.145, 0.0, 0.8889]
+to = [-0.145, 0.02, 0.8889]
+r = 0.02
+color = "black"
+
+[[part]]
+name = "Chair caster 6"
+group = "room"
+kind = "rod"
+from = [0.145, 0.0, 0.8889]
+to = [0.145, 0.02, 0.8889]
+r = 0.02
+color = "black"
+
+[[part]]
+name = "Room light switch"
+group = "room"
+kind = "box"
+size = [0.07, 0.03, 0.05]
+at = [1.13, 0.765, 0.20]
+color = "dark"
+info = "Room lights: dim them to see the phosphor screen (as in a real TEM room). Click to switch."
+
+[[part]]
+name = "Room light rocker"
+group = "room"
+kind = "box"
+size = [0.03, 0.008, 0.02]
+at = [1.13, 0.784, 0.20]
+color = [0.85, 0.85, 0.8]
+
+[[part]]
+name = "Room light label"
+group = "room"
+kind = "screen"
+tex = 4
+at = [1.13, 0.7805, 0.2165]
+rot = [0, -90]
+size = [0.064, 0.012]
+uv = [0.25, 0.48, 0.5, 0.527]
+text = "ROOM LIGHTS"
+ink = [0.9, 0.9, 0.9]
+color = [1, 1, 1]

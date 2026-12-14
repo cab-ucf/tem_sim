@@ -1,0 +1,28 @@
+# Benchmark: stigmate a random objective astigmatism (up to 200 nm on each axis) from the live FFT.
+# Agents drive it: `tem scenarios/09-bench-stig.toml out -`, `SEED=n` picks the fault. Score on stderr.
+scene = "a-c"
+n = 512
+steps = 2400
+every = 20
+[controls]
+mag = 2e5
+"obj.focus" = -500e-9
+c2 = 21.4
+exposure = 2.0
+[[event]]
+t = 0
+key = "fault.a1_x"
+value = 0
+[[event]]
+t = 0
+key = "fault.a1_y"
+value = 0
+[spread]
+"fault.a1_x" = 200e-9
+"fault.a1_y" = 200e-9
+
+[[goal]]
+key = "obs.a1"
+max = 2e-09
+hold = 2.0
+text = "Objective astigmatism under 2 nm"

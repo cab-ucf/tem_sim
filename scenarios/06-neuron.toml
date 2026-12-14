@@ -1,0 +1,24 @@
+# Lab 6: stained section. Mass-thickness contrast, objective aperture, low mag navigation.
+scene = "neuron"
+tutorial = true
+steps = 5
+every = 5
+[controls]
+mag = 3000
+"obj.ap" = 0.0
+exposure = 0.5
+
+[[goal]]
+key = "obj.ap"
+min = 0.001
+knob = "obj.ap"
+text = "Insert the objective aperture"
+why = "Stain (Os, U) scatters to high angles; the aperture removes those electrons, so membranes darken: mass-thickness contrast."
+
+[[goal]]
+key = "obj.ap"
+min = 0.001
+max = 0.0051
+knob = "obj.ap"
+text = "Try a smaller aperture (5 mrad or less)"
+why = "Smaller aperture, more contrast, but resolution is limited to about lambda / alpha and the image dims."

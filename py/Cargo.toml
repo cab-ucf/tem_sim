@@ -1,0 +1,24 @@
+[package]
+name = "temtwin-py"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+publish = false
+
+[lib]
+name = "_core"
+crate-type = ["cdylib"]
+
+[dependencies]
+tem = { path = "../crates/tem" }
+tem-specimen = { path = "../crates/specimen" }
+twin-core = { path = "../crates/core" }
+toml = "0.8"
+pyo3 = { version = "0.23", features = ["abi3-py39"] }
+numpy = "0.23"
+
+[features]
+extension-module = ["pyo3/extension-module"]
+
+[profile.release]
+lto = "thin"

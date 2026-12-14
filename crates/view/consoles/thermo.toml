@@ -1,0 +1,851 @@
+# Thermo Scientific Talos hand panels, laid out from photographs of the instrument's panels: positions in cm from
+# each pad centre (pitch 0.01 m; +z towards the operator). Left: alpha / beta tilt, trackball (beam shift), -/+ (spot
+# size), focus Fine / Coarse, Exposure, Intensity, Stigmator, Multifunction X, L1-L3. Right: Dark field, Diffraction,
+# Wobbler, Eucentric focus, -/+ (magnification), Multifunction Y, Magnification, Focus, R1-R3, trackball (stage),
+# Z axis. What the panels lack (high tension, extraction, gun and condenser alignment, detectors) is in the Talos
+# software: pad "S" is hidden, keyboard and F7 panel only.
+#   inc: momentary button (each press steps by inc detents of step).  label / label_at / led: printed name, its
+#   offset and the status LED's (pitch units).  face_x: dark face extent (m); pills: raised surrounds [x0, z0, x1, z1].
+[[pad]]
+name = "L"
+at = [-0.42, 0.803, 0.37]
+size = [0.34, 0.05, 0.25]
+tilt = 8
+pitch = 0.01
+body = [0.66, 0.66, 0.65]
+face = [0.34, 0.35, 0.36]
+face_depth = 0.86
+pills = [[0.8, -7.6, 5.1, -5.2, 0.4, 0.4, 0.4], [10.3, -7.6, 14.5, -5.2, 0.4, 0.4, 0.4], [7.6, -6.4, 1.15], [7.6, -2.2, 1.15], [14.0, 1.6, 1.22], [14.0, 3.7, 1.22], [14.0, 5.8, 1.22]]
+ball = [0.36, 0.38, 0.41]
+knob = [0.47, 0.47, 0.45]
+ink = [1.0, 0.36, 0.46]
+font = 0.72
+round = 0.012
+end = "left"
+
+[[pad]]
+name = "R"
+at = [-0.08, 0.803, 0.37]
+size = [0.34, 0.05, 0.25]
+tilt = 8
+pitch = 0.01
+body = [0.66, 0.66, 0.65]
+face = [0.34, 0.35, 0.36]
+face_depth = 0.86
+pills = [[3.4, -8.8, 7.7, -6.4, 0.2, 0.2, 0.21], [-11.7, -5.9, 1.15], [-6.7, -5.9, 1.15], [-3.4, -5.9, 1.15], [-0.7, -5.9, 1.15], [-13.3, 2.6, 1.22], [-13.3, 4.7, 1.22], [-13.3, 6.8, 1.22]]
+ball = [0.12, 0.12, 0.13]
+knob = [0.47, 0.47, 0.45]
+ink = [1.0, 0.36, 0.46]
+font = 0.72
+round = 0.012
+end = "right"
+
+[[pad]]
+name = "S"
+at = [0.0, 0.40, 0.30]
+size = [0.10, 0.01, 0.10]
+tilt = 0
+pitch = 0.01
+hidden = true
+
+[[knob]]
+name = "α tilt −"
+ctl = "stage.a"
+pad = "L"
+at = [-12.1, -5.2]
+step = 0.008727
+scale = 57.2958
+unit = "°"
+info = "Stage alpha tilt, one step down per press."
+inc = -1.0
+label = "α tilt"
+label_at = [1.05, 1.5]
+color = [0.45, 0.45, 0.44]
+style = "button"
+toggle = true
+mark = "dot"
+size = 0.0135
+
+[[knob]]
+name = "α tilt +"
+ctl = "stage.a"
+pad = "L"
+at = [-10.0, -5.2]
+step = 0.008727
+scale = 57.2958
+unit = "°"
+info = "Stage alpha tilt, one step up per press."
+inc = 1.0
+label = ""
+color = [0.45, 0.45, 0.44]
+style = "button"
+toggle = true
+mark = "dot"
+size = 0.0135
+
+[[knob]]
+name = "β tilt −"
+ctl = "stage.b"
+pad = "L"
+at = [-11.0, -1.8]
+step = 0.008727
+scale = 57.2958
+unit = "°"
+info = "Stage beta tilt (double-tilt holder), one step down."
+inc = -1.0
+label = "β tilt"
+label_at = [0, 0.95]
+color = [0.45, 0.45, 0.44]
+style = "button"
+toggle = true
+mark = "dot"
+size = 0.0135
+
+[[knob]]
+name = "β tilt +"
+ctl = "stage.b"
+pad = "L"
+at = [-11.0, 0.6]
+step = 0.008727
+scale = 57.2958
+unit = "°"
+info = "Stage beta tilt (double-tilt holder), one step up."
+inc = 1.0
+label = ""
+color = [0.45, 0.45, 0.44]
+style = "button"
+toggle = true
+mark = "dot"
+size = 0.0135
+
+[[knob]]
+act = "ball_speed"
+name = "Trackball slower"
+ctl = "beam.shift_x"
+pad = "L"
+at = [-5.7, -7.6]
+step = 1.05
+info = "Trackball (beam shift) speed: each press halves the shift per turn of the ball."
+inc = -1.0
+label = ""
+color = [0.13, 0.13, 0.14]
+style = "button"
+toggle = true
+mark = "minus"
+size = 0.0092
+
+[[knob]]
+act = "ball_speed"
+name = "Trackball faster"
+ctl = "beam.shift_x"
+pad = "L"
+at = [-3.7, -7.6]
+step = 1.05
+info = "Trackball (beam shift) speed: each press doubles the shift per turn of the ball."
+inc = 1.0
+label = ""
+color = [0.13, 0.13, 0.14]
+style = "button"
+toggle = true
+mark = "plus"
+size = 0.0092
+
+[[knob]]
+name = "Trackball (left)"
+ctl = "beam.shift_x"
+pair = "beam.shift_y"
+pad = "L"
+at = [-4.6, -0.9]
+key = "B"
+step = 8
+px = true
+scale = 1000000000.0
+unit = "nm"
+info = "Left trackball: beam shift (X / Y)."
+style = "ball"
+label = ""
+
+[[knob]]
+name = "Intensity fine"
+ctl = "c2"
+pad = "L"
+at = [2.0, -6.4]
+step = 5e-09
+style = "button"
+info = "Intensity knob sensitivity: Fine (− LED) for small steps near crossover, Coarse (+ LED) to spread or converge quickly."
+inc = -1.0
+label = "Fine"
+label_at = [0, -2.7]
+led = [0, -1.6]
+toggle = true
+mark = "minus"
+size = 0.0105
+act = "int_step"
+
+[[knob]]
+name = "Intensity coarse"
+ctl = "c2"
+pad = "L"
+at = [3.9, -6.4]
+step = 5e-09
+style = "button"
+info = "Intensity knob sensitivity: Fine (− LED) for small steps near crossover, Coarse (+ LED) to spread or converge quickly."
+inc = 1.0
+label = "Coarse"
+label_at = [0, -2.7]
+led = [0, -1.6]
+toggle = true
+mark = "plus"
+size = 0.0105
+act = "int_step"
+
+[[knob]]
+name = "Exposure"
+ctl = "screen.up"
+pad = "L"
+at = [7.6, -6.4]
+toggle = true
+style = "button"
+step = 1
+info = "Exposure: acquire with the camera (lifts the screen; LED while acquiring). Press again to stop."
+label = "Exposure"
+label_at = [0, -2.7]
+led = [0, -1.6]
+size = 0.011
+
+[[knob]]
+name = "Multifunction fine"
+ctl = "obj.focus"
+alt = "diff.focus"
+alt_step = 0.001
+stem = "obj.focus"
+stem_step = 5e-09
+pad = "L"
+at = [11.5, -6.4]
+step = 5e-09
+scale = 1000000000.0
+unit = "nm"
+style = "button"
+info = "Multifunction X / Y sensitivity: Fine (− LED) or Coarse (+ LED)."
+inc = -10.0
+label = "Fine"
+label_at = [0, -2.7]
+led = [0, -1.6]
+toggle = true
+mark = "minus"
+size = 0.0105
+act = "multi_step"
+
+[[knob]]
+name = "Multifunction coarse"
+ctl = "obj.focus"
+alt = "diff.focus"
+alt_step = 0.001
+stem = "obj.focus"
+stem_step = 5e-09
+pad = "L"
+at = [13.3, -6.4]
+step = 5e-09
+scale = 1000000000.0
+unit = "nm"
+style = "button"
+info = "Multifunction X / Y sensitivity: Fine (− LED) or Coarse (+ LED)."
+inc = 10.0
+label = "Coarse"
+label_at = [0, -2.7]
+led = [0, -1.6]
+toggle = true
+mark = "plus"
+size = 0.0105
+act = "multi_step"
+
+[[knob]]
+name = "Intensity"
+ctl = "c2"
+stem = "stem.c2"
+stem_step = 1e-07
+pad = "L"
+at = [2.9, -2.2]
+key = "I"
+step = -0.05
+unit = "/m"
+style = "big"
+info = "Intensity (C2): clockwise spreads the beam (the underfocus side of crossover, as the SOPs advise), anticlockwise converges it. Fine / Coarse above set the step."
+label = "Intensity"
+size = 0.0145
+
+[[knob]]
+name = "Stigmator"
+ctl = "obj.stig_x"
+pad = "L"
+at = [7.6, -2.2]
+toggle = true
+style = "button"
+step = 1
+info = "Stigmator: the Multifunction knobs drive the objective stigmator; press again for the condenser stigmator, again to release."
+label = "Stigmator"
+size = 0.011
+act = "stig"
+
+[[knob]]
+name = "Multifunction X"
+ctl = "obj.stig_x"
+pad = "L"
+at = [13.0, -2.5]
+step = 2e-09
+scale = 1000000000.0
+unit = "nm"
+info = "Multifunction X: beam shift by default; objective / condenser stigmator with Stigmator, the dark-field tilt with Dark field."
+style = "big"
+label = "Multifunction X"
+size = 0.016
+act = "multi_x"
+
+[[knob]]
+name = "L1"
+ctl = "screen.up"
+pad = "L"
+at = [14.0, 1.6]
+key = "2"
+toggle = true
+style = "button"
+step = 1
+values = [0, 0.0025, 0.005, 0.01, 0.02]
+info = "L1 (user button; as at UNC CHANL): lifts or lowers the fluorescent screen."
+label = "L1"
+label_at = [-3.0, -0.6]
+led = [-1.6, 0]
+size = 0.0098
+
+[[knob]]
+name = "L2"
+ctl = "ht.wobble"
+pad = "L"
+at = [14.0, 3.7]
+key = "6"
+toggle = true
+style = "button"
+step = 3
+info = "L2 (user button; as at UNC CHANL): alpha wobbler, the stage rocks about the tilt axis; minimise the image movement with Z for eucentric height."
+label = "L2"
+label_at = [-3.0, -0.6]
+led = [-1.6, 0]
+size = 0.0098
+
+[[knob]]
+unit = "/m"
+mul = true
+inc = -1.0
+name = "L3"
+ctl = "c1"
+pad = "L"
+at = [14.0, 5.800000000000001]
+key = "3"
+toggle = true
+style = "button"
+step = 1.05
+values = [0, 1e-07, 2.5e-07, 5e-07]
+info = "L3 (user button; as at UNC CHANL): spot size down one step (more current, higher dose)."
+label = "L3"
+label_at = [-3.0, -0.6]
+led = [-1.6, 0]
+size = 0.0098
+
+[[knob]]
+name = "Dark field"
+ctl = "beam.tilt_x"
+pad = "R"
+at = [-11.7, -5.9]
+step = 0.006
+scale = 1000.0
+unit = "mrad"
+info = "Dark field: tilted-beam dark field (LED on); press again for bright field. Each keeps its own beam tilt; Multifunction X / Y set the DF tilt."
+label = "Dark field"
+label_at = [0, -2.7]
+led = [0, -1.6]
+style = "button"
+toggle = true
+size = 0.0115
+act = "df"
+
+[[knob]]
+name = "Diffraction"
+ctl = "mode"
+pad = "R"
+at = [-6.7, -5.9]
+key = "1"
+toggle = true
+style = "button"
+step = 1
+info = "Diffraction mode: the intermediate lens images the back focal plane."
+label = "Diffraction"
+label_at = [0, -2.7]
+led = [0, -1.6]
+size = 0.0115
+
+[[knob]]
+name = "Wobbler"
+ctl = "ht.wobble"
+pad = "R"
+at = [-3.4, -5.9]
+key = "4"
+toggle = true
+style = "button"
+step = 4
+info = "Wobbler: image wobbler (beam tilt rocks, so defocus doubles the image)."
+label = "Wobbler"
+label_at = [0, -2.7]
+led = [0, -1.6]
+size = 0.0115
+
+[[knob]]
+act = "eucentric"
+name = "Eucentric focus"
+ctl = "obj.focus"
+alt = "diff.focus"
+alt_step = 0.001
+stem = "obj.focus"
+stem_step = 5e-09
+pad = "R"
+at = [-0.7, -5.9]
+step = 5e-09
+scale = 1000000000.0
+unit = "nm"
+style = "button"
+info = "Eucentric focus: objective back to the eucentric (zero) focus."
+values = [0.0]
+label = "Eucentric focus"
+label_at = [0.4, -2.7]
+toggle = true
+size = 0.0115
+
+[[knob]]
+name = "Joystick slower"
+ctl = "stage.x"
+alt = "cam.l"
+pad = "R"
+at = [4.6, -7.6]
+step = 1.1
+mul = true
+info = "Stage speed down (joystick and Z axis)."
+inc = -1.0
+label = ""
+color = [0.13, 0.13, 0.14]
+style = "button"
+toggle = true
+mark = "minus"
+size = 0.0092
+act = "speed"
+
+[[knob]]
+name = "Joystick faster"
+ctl = "stage.x"
+alt = "cam.l"
+pad = "R"
+at = [6.5, -7.6]
+step = 1.1
+mul = true
+info = "Stage speed up (joystick and Z axis)."
+inc = 1.0
+label = ""
+color = [0.13, 0.13, 0.14]
+style = "button"
+toggle = true
+mark = "plus"
+size = 0.0092
+act = "speed"
+
+[[knob]]
+name = "Multifunction Y"
+ctl = "obj.stig_y"
+pad = "R"
+at = [-11.5, -1.8]
+step = 2e-09
+scale = 1000000000.0
+unit = "nm"
+info = "Multifunction Y: the second axis of Multifunction X."
+style = "big"
+label = "Multifunction Y"
+size = 0.015
+act = "multi_y"
+
+[[knob]]
+name = "Magnification"
+ctl = "mag"
+alt = "cam.l"
+pad = "R"
+at = [-6.7, -1.8]
+key = "M"
+step = 1.1
+mul = true
+info = "Magnification (image mode) or camera length (diffraction mode)."
+style = "big"
+label = "Magnification"
+size = 0.015
+
+[[knob]]
+pair = "focus.step"
+name = "Focus"
+ctl = "obj.focus"
+alt = "diff.focus"
+alt_step = 0.001
+stem = "obj.focus"
+stem_step = 5e-09
+pad = "R"
+at = [-2.1, -1.8]
+key = "F"
+step = 5e-09
+scale = 1000000000.0
+unit = "nm"
+style = "big"
+info = "Focus: the top knob changes the objective focus; the ring below it sets the focus step (1 fine ... 9 coarse; scroll sideways or drag across it)."
+label = "Focus"
+size = 0.016
+
+[[knob]]
+name = "Joystick (stage)"
+ctl = "stage.x"
+pair = "stage.y"
+pad = "R"
+at = [5.5, -0.9]
+key = "X"
+step = 8
+px = true
+scale = 1000000000.0
+unit = "nm"
+style = "ball"
+info = "Right trackball: stage X / Y."
+label = ""
+mark = "joystick"
+
+[[knob]]
+name = "Z axis −"
+ctl = "stage.z"
+pad = "R"
+at = [12.1, -4.0]
+step = 1e-07
+scale = 1000000000.0
+unit = "nm"
+info = "Stage Z one step down."
+inc = -1.0
+label = "Z axis"
+label_at = [0, 1.55]
+color = [0.45, 0.45, 0.44]
+style = "button"
+toggle = true
+mark = "dot"
+size = 0.0105
+
+[[knob]]
+name = "Z axis +"
+ctl = "stage.z"
+pad = "R"
+at = [12.1, -1.0]
+step = 1e-07
+scale = 1000000000.0
+unit = "nm"
+info = "Stage Z one step up."
+inc = 1.0
+label = ""
+color = [0.45, 0.45, 0.44]
+style = "button"
+toggle = true
+mark = "dot"
+size = 0.0105
+
+[[knob]]
+name = "R1"
+ctl = "screen.up"
+pad = "R"
+at = [-13.3, 2.6]
+key = "7"
+toggle = true
+style = "button"
+step = 1
+info = "R1: fluorescent screen up / down."
+label = "R1"
+label_at = [2.9, -0.6]
+led = [1.6, 0]
+size = 0.0098
+
+[[knob]]
+name = "R2"
+ctl = "beam.blank"
+pad = "R"
+at = [-13.3, 4.7]
+toggle = true
+style = "button"
+step = 1
+info = "R2 (user button, facility-assigned): beam blanker."
+label = "R2"
+label_at = [2.9, -0.6]
+led = [1.6, 0]
+size = 0.0098
+
+[[knob]]
+name = "R3"
+ctl = "lowdose"
+pad = "R"
+at = [-13.3, 6.800000000000001]
+key = "Minus"
+toggle = true
+style = "button"
+step = 1
+values = [0, 1, 2, 3]
+info = "R3: low dose (search / focus / exposure)."
+label = "R3"
+label_at = [2.9, -0.6]
+led = [1.6, 0]
+size = 0.0098
+
+[[knob]]
+name = "FILAMENT"
+ctl = "gun.heat"
+pad = "S"
+at = [-2.0, -2.0]
+key = "H"
+step = 0.01
+info = "Cathode heating. Raise until emission saturates (the screen stops brightening), then stop: every 3 % more halves the cathode's life."
+label = ""
+
+[[knob]]
+name = "HT"
+ctl = "ht"
+pad = "S"
+at = [-1.0, -2.0]
+key = "V"
+step = 1
+values = [80000.0, 120000.0, 160000.0, 200000.0]
+scale = 0.001
+unit = "kV"
+info = "Accelerating voltage. Lower HT: more contrast, more radiolysis damage, longer wavelength."
+label = ""
+
+[[knob]]
+name = "SPOT"
+ctl = "c1"
+pad = "S"
+at = [0.0, -2.0]
+key = "P"
+step = 1.05
+mul = true
+unit = "/m"
+info = "C1 excitation: stronger C1 = smaller spot, less current. In STEM: the probe-current / probe-size trade-off (gun brightness)."
+label = ""
+
+[[knob]]
+name = "GUN TILT"
+ctl = "gun.tilt_x"
+pair = "gun.tilt_y"
+pad = "S"
+at = [1.0, -2.0]
+key = "G"
+step = 0.0001
+scale = 1000.0
+unit = "mrad"
+info = "Gun tilt: centres the emission cone on the axis; maximise brightness."
+label = ""
+
+[[knob]]
+name = "GUN SHIFT"
+ctl = "gun.shift_x"
+pair = "gun.shift_y"
+pad = "S"
+at = [2.0, -2.0]
+key = "U"
+step = 1e-07
+scale = 1000000.0
+unit = "µm"
+info = "Gun shift: centres the crossover; set it so the beam does not move when SPOT changes."
+label = ""
+
+[[knob]]
+name = "COND AP"
+ctl = "cond_ap.x"
+pair = "cond_ap.y"
+pad = "S"
+at = [-2.0, -1.0]
+key = "C"
+step = 2e-06
+scale = 1000000.0
+unit = "µm"
+info = "Condenser aperture position: centre it so the beam expands concentrically with INTENSITY."
+label = ""
+
+[[knob]]
+name = "COND STIG"
+ctl = "cond.stig_x"
+pair = "cond.stig_y"
+pad = "S"
+at = [-1.0, -1.0]
+key = "K"
+step = 0.02
+unit = "/m"
+info = "Condenser stigmator: make the spread beam round."
+label = ""
+
+[[knob]]
+name = "BEAM TILT"
+ctl = "beam.tilt_x"
+pair = "beam.tilt_y"
+pad = "S"
+at = [0.0, -1.0]
+key = "T"
+step = 0.0001
+scale = 1000.0
+unit = "mrad"
+info = "Tilts the illumination: coma-free alignment, voltage centre, dark field."
+label = ""
+
+[[knob]]
+name = "STIG"
+ctl = "obj.stig_x"
+pair = "obj.stig_y"
+pad = "S"
+at = [1.0, -1.0]
+key = "O"
+step = 2e-09
+scale = 1000000000.0
+unit = "nm"
+info = "Objective stigmator: make Thon rings round."
+label = ""
+
+[[knob]]
+name = "IMAGE SHIFT"
+ctl = "image.shift_x"
+pair = "image.shift_y"
+alt = "diff.shift_x"
+alt_pair = "diff.shift_y"
+alt_step = 0.0005
+pad = "S"
+at = [2.0, -1.0]
+key = "J"
+step = 8
+px = true
+scale = 1000000000.0
+unit = "nm"
+info = "Image shift (deflectors below the objective). In diffraction: the projector (diffraction) shift, which moves the pattern across the camera, e.g. onto the beam stop. In STEM: scan offset."
+label = ""
+
+[[knob]]
+name = "STAGE Z"
+ctl = "stage.z"
+pad = "S"
+at = [-2.0, 0.0]
+key = "Z"
+step = 1e-07
+scale = 1000000000.0
+unit = "nm"
+info = "Specimen height. Eucentric height: set WOBBLE to TILT and turn Z until the image stops rocking. Shift = coarse (x10), Alt = fine (x0.1)."
+label = ""
+
+[[knob]]
+name = "TILT α/β"
+ctl = "stage.a"
+pair = "stage.b"
+pad = "S"
+at = [-1.0, 0.0]
+key = "R"
+step = 0.008727
+scale = 57.2958
+unit = "°"
+info = "Goniometer tilt: alpha about the holder axis, beta across it. Simulator hard stops: ±70° per axis (illustrative holder)."
+label = ""
+
+[[knob]]
+name = "OBJ AP POS"
+ctl = "obj_ap.x"
+pair = "obj_ap.y"
+pad = "S"
+at = [0.0, 0.0]
+key = "Y"
+step = 0.0005
+scale = 1000.0
+unit = "mrad"
+info = "Objective aperture position: move it onto a diffraction spot (seen in DIFF) for displaced-aperture dark field."
+label = ""
+
+[[knob]]
+name = "FFT"
+ctl = "view.fft"
+pad = "S"
+at = [1.0, 0.0]
+key = "5"
+toggle = true
+style = "button"
+step = 1
+info = "Live FFT on the left monitor (averaged until the view changes)."
+label = ""
+
+[[knob]]
+name = "LN2 TRAP"
+ctl = "cold_trap"
+pad = "S"
+at = [2.0, 0.0]
+key = "8"
+toggle = true
+style = "button"
+step = 1
+info = "LN2 cold trap filled: contamination 10x slower."
+label = ""
+
+[[knob]]
+name = "ZL"
+ctl = "filter.zl"
+pad = "S"
+at = [-2.0, 1.0]
+key = "L"
+toggle = true
+style = "button"
+step = 1
+info = "Zero-loss energy filter: removes electrons that lost energy (plasmons), which arrive chromatically blurred. Sharper, higher-contrast images of thick specimens; also a thickness probe (status shows t / lambda)."
+label = ""
+
+[[knob]]
+name = "STOP"
+ctl = "beam_stop"
+pad = "S"
+at = [-1.0, 1.0]
+key = "0"
+toggle = true
+style = "button"
+step = 1
+info = "Beam stop: blocks the direct beam in diffraction so it neither saturates nor burns the camera."
+label = ""
+
+[[knob]]
+name = "STEM"
+ctl = "stem"
+pad = "S"
+at = [0.0, 1.0]
+key = "N"
+toggle = true
+style = "button"
+step = 1
+info = "Scanning mode: the condenser aperture sets the probe angle (10 um ~ 10 mrad), SPOT the probe current; EXPOSURE is the frame time. DIFF [1] shows the Ronchigram."
+label = ""
+
+[[knob]]
+name = "DET"
+ctl = "stem.det"
+pad = "S"
+at = [1.0, 1.0]
+key = "Q"
+toggle = true
+style = "button"
+step = 1
+values = [0, 1, 2]
+info = "STEM detector: HAADF (70-200 mrad, Z-contrast), ADF (30-70 mrad), BF (< 10 mrad)."
+label = ""
+
+[[knob]]
+name = "EXPOSURE"
+ctl = "exposure"
+pad = "S"
+at = [2.0, 1.0]
+key = "E"
+step = 1.25
+mul = true
+unit = "s"
+info = "Camera exposure time."
+label = ""

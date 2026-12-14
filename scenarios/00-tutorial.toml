@@ -1,0 +1,130 @@
+# Guided first session (MyScope-style): one step at a time, each with the why; the knob to use glows.
+# Load a specimen, saturate the gun, centre the condenser aperture, eucentric height, magnify,
+# stigmate on Thon rings, focus, objective aperture, diffraction.
+scene = "a-c"
+tutorial = true
+n = 512
+
+[controls]
+mag = 2000
+c2 = 21.25
+"gun.heat" = 0.85
+"screen.up" = 0
+
+[[event]]
+t = 0.0
+key = "fault.cap_x"
+value = 1.2e-5
+[[event]]
+t = 0.0
+key = "fault.z_euc"
+value = 1.5e-6
+[[event]]
+t = 0.0
+key = "fault.a1_x"
+value = 40e-9
+
+[[goal]]
+key = "obs.specimen"
+min = 1
+max = 1
+text = "Load the gold-nanoparticle specimen"
+why = "Open F9 and pick au-np. The holder goes through the airlock with the column valves shut, so the gun never sees air: withdraw, pre-pump, reinsert, then the column pumps back down (VACUUM on the PC) until the valves open, about 3 minutes, shown 30x faster."
+
+[[goal]]
+key = "obs.emission"
+min = 47.5e-6
+knob = "gun.heat"
+text = "Saturate the filament"
+why = "Turn FILAMENT [H] up watching the phosphor: brightness rises, dips after a false peak, then plateaus. Stop at the knee."
+
+[[goal]]
+key = "obs.fil_wear"
+max = 1.5
+hold = 2
+knob = "gun.heat"
+text = "...without overheating it"
+why = "Past the knee you gain no current, only a shorter LaB6 life (it halves every 3 %). Back off until the brightness just starts to fall, then one step up."
+
+[[goal]]
+key = "obs.walk"
+max = 2e-7
+hold = 2
+knob = "cond_ap.x"
+text = "Centre the condenser aperture"
+why = "Converge and spread with INTENSITY [I]. If the disk swings sideways instead of growing in place, the aperture is off axis: move COND AP [C] until it expands concentrically."
+
+[[goal]]
+key = "obs.radius"
+min = 3e-6
+knob = "c2"
+text = "Spread the beam past the screen"
+why = "INTENSITY moves the C2 crossover: converged is bright, small and convergent; spread is dim, wide and nearly parallel (more coherent, gentler on the specimen)."
+
+[[goal]]
+key = "obs.euc"
+min = -2e-7
+max = 2e-7
+hold = 2
+knob = "stage.z"
+text = "Set eucentric height"
+why = "Set WOBBLE to TILT: the stage rocks alpha +/-10 deg and an off-axis specimen swings sideways on the camera. Turn STAGE Z [Z] (Shift = coarse) until the image stands still; the control PC shows Z. This also brings the specimen to the objective's focal plane."
+
+[[goal]]
+key = "mag"
+min = 8e4
+knob = "mag"
+text = "Magnify to about 100 kx"
+why = "MAG [M]. Keep a particle centred with STAGE XY [X] and condense the beam a little (INTENSITY) so the screen stays bright."
+
+[[goal]]
+key = "screen.up"
+min = 1
+knob = "screen.up"
+text = "Lift the screen to use the camera"
+why = "The phosphor is for viewing; the CCD below records. With the screen up the right monitor shows the camera and the left one its live FFT."
+
+[[goal]]
+key = "obs.a1"
+max = 3e-9
+hold = 2
+knob = "obj.stig_x"
+text = "Correct objective astigmatism"
+why = "Over the carbon film the FFT shows Thon rings. Elliptical rings mean astigmatism: turn STIG [O] (both axes) until they are round."
+
+[[goal]]
+key = "obs.defocus"
+min = -1e-7
+max = -2e-8
+hold = 2
+knob = "obj.focus"
+text = "Focus slightly under (-20 to -100 nm)"
+why = "Exactly in focus a thin specimen nearly vanishes (weak phase object). Slight underfocus gives contrast; the Fresnel fringe around each particle becomes thin and dark."
+
+[[goal]]
+key = "obj.ap"
+min = 1e-3
+knob = "obj.ap"
+text = "Insert the objective aperture"
+why = "It stops electrons scattered to high angles, so particles and thicker areas darken (mass-thickness and diffraction contrast) at the cost of resolution beyond the aperture."
+
+[[goal]]
+key = "mode"
+min = 1
+knob = "mode"
+text = "Switch to diffraction"
+why = "DIFF [1] refocuses the intermediate lens from the first image onto the back focal plane: rings from many randomly oriented Au particles."
+
+[[goal]]
+key = "obj.ap"
+max = 0
+knob = "obj.ap"
+text = "Take the objective aperture out"
+why = "In diffraction it sits in the pattern itself and shadows everything beyond its edge, a classic mistake."
+
+[[goal]]
+key = "saed.r"
+min = 1e-9
+knob = "saed.r"
+text = "Select an area with the SA aperture"
+why = "SA AP [3] sits in the first image plane: it selects which part of the specimen contributes to the pattern (and keeps the direct beam from burning the camera)."

@@ -1,0 +1,13 @@
+[package]
+name = "tem-specimen"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+tem-optics.workspace = true
+tem-gpu.workspace = true
+twin-core.workspace = true
+rayon.workspace = true
+serde.workspace = true
+toml.workspace = true

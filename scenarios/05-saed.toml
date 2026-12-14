@@ -1,0 +1,81 @@
+# Lab 5: selected-area diffraction. Spread C2 to parallel illumination (~11.3) or spots blur into disks. mode 1, camera length, index rings / spots.
+scene = "si-device"
+tutorial = true
+steps = 10
+every = 10
+[controls]
+mag = 50000.0
+"obj.ap" = 0.01
+mode = 0
+"stage.x" = -200e-9
+"cam.l" = 0.3
+"c2" = 20.9
+exposure = 1.0
+"diff.focus" = 0.03
+
+[[goal]]
+key = "obs.alpha"
+max = 0.0001
+hold = 1.0
+knob = "c2"
+text = "Spread to parallel illumination"
+why = "Diffraction spots are sharp only with a parallel beam (alpha < 0.1 mrad): spread with INTENSITY [I] (C2 near 11.3 here)."
+
+[[goal]]
+key = "saed.r"
+min = 1e-09
+knob = "saed.r"
+text = "Select an area"
+why = "In image mode, insert SA AP [3]: its round edge appears on the screen; move the region you want inside it (STAGE XY). It sits in the first image plane, so only that area contributes."
+
+[[goal]]
+key = "mode"
+min = 1
+knob = "mode"
+text = "Switch to diffraction"
+why = "DIFF [1]: the intermediate lens now images the back focal plane. Si [110]: a rectangular-hexagonal spot net."
+
+[[goal]]
+key = "diff.focus"
+min = -0.003
+max = 0.003
+hold = 1
+knob = "obj.focus"
+text = "Focus the pattern"
+why = "In diffraction FOCUS [F] drives the intermediate lens: out of focus every spot is a small image of the selected area; in focus the spots are sharp points."
+
+[[goal]]
+key = "obj.ap"
+max = 0
+knob = "obj.ap"
+text = "Take the objective aperture out"
+why = "It sits in the back focal plane, i.e. in the pattern: it shadows every spot outside its edge."
+
+[[goal]]
+key = "beam_stop"
+min = 1
+knob = "beam_stop"
+text = "Insert the beam stop"
+why = "The direct beam carries most of the electrons: it saturates and can burn the CCD. BEAM STOP [0] covers it; IMAGE SHIFT [J] (the projector shift in diffraction) centres the pattern on it."
+
+[[goal]]
+key = "cam.l"
+min = 0.5
+knob = "mag"
+text = "Lengthen the camera length"
+why = "MAG [M] sets camera length in diffraction: the pattern scales as L lambda / d. Go above 0.5 m."
+
+[[goal]]
+key = "mode"
+max = 0
+knob = "mode"
+text = "Back to image mode"
+why = "Next: dark field. DIFF [1] off."
+
+[[goal]]
+key = "obs.df"
+min = 1
+hold = 1.0
+knob = "obj_ap.x"
+text = "Dark-field image"
+why = "OBJ AP [2] in, then OBJ AP POS [Y] onto a diffraction spot (Si 111 sits about 8 mrad out): only crystals diffracting into it light up; oxide and metal go dark."

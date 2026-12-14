@@ -1,0 +1,26 @@
+# Written by scripts/calibrate_damage.py: posterior [median, 5 %, 95 %] of NumPyro fits to published
+# measurements (sources in the script). The twin uses the medians.
+
+[graphene]
+td = [20.8248, 20.618, 20.9644]
+
+[mos2]
+lab_chi = [[0.0003, 0.0, 0.0007], [0.0015, 0.001, 0.0022], [0.0026, 0.0019, 0.0034], [0.001, 0.0001, 0.0096]]
+lab_spread = [1.1687, 0.5806, 2.0804]
+chi = [0.0011, 0.0003, 0.0033]
+td = [6.8006, 6.6608, 6.9646]
+td_exc = [1.2154, 1.0275, 1.3743]
+
+[a-c]
+es = [7.3826, 4.4285, 11.7884]
+
+[bubbling]
+dstar = [59.3878, 43.1556, 79.2271]
+escape = [1278.6879, 757.1399, 2361.8293]
+
+[resin]
+c_dose = [64.5564, 25.5606, 156.7023]
+c_share = [0.2431, 0.1671, 0.3216]
+h_dose = [27.7255, 9.1906, 82.49]
+h_share = [0.9307, 0.732, 0.9945]
+o_share = [0.7798, 0.7137, 0.8432]

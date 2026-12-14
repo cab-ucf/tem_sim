@@ -1,0 +1,97 @@
+# Tests on every push; binaries for every platform; a v* tag publishes a release. The browser build: site.yml.
+name: ci
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+permissions: { contents: read }
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --release --workspace --exclude tem-view
+      # The GPU path (multislice, FFT) against the CPU, on Mesa's software Vulkan.
+      - run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers
+      - run: TEM_GPU=1 cargo test --release -p tem-gpu && TEM_GPU=1 cargo test --release -p tem-specimen gpu
+      # 09 holds a 300 nm film as atoms: 13 GB.
+      - run: for f in scenarios/0[0-8]*.toml; do cargo run -q --release -p tem -- "$f" "out/$(basename "$f" .toml)" > /dev/null; done
+
+  python:
+    # The Python API, and the console's attach protocol through a stand-in console.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: py }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: pip install ./py pytest && pytest -q py/tests
+
+  audit:
+    # 3D instrument physics: no interpenetration, clear enclosed beam path, optics planes, sight lines, support.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: sudo apt-get update && sudo apt-get install -y libx11-dev libxkbcommon-dev libwayland-dev
+      - run: cargo test --release -p tem-view
+
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu }
+          - { os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc }
+          - { os: windows-latest, target: aarch64-pc-windows-msvc }
+          - { os: macos-latest, target: aarch64-apple-darwin }
+          - { os: macos-latest, target: x86_64-apple-darwin }
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: '${{ matrix.target }}' }
+      - uses: Swatinem/rust-cache@v2
+        with: { key: '${{ matrix.target }}' }
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libx11-dev libxkbcommon-dev libwayland-dev
+      # Headset support (OpenXR) on Linux and Windows; macOS has no OpenXR runtime.
+      - run: cargo build --release --locked --target ${{ matrix.target }} -p tem -p tem-view ${{ runner.os != 'macOS' && '--features tem-view/vr' || '' }}
+      - if: runner.os == 'Windows'
+        name: bundle the OpenXR loader
+        run: |
+          curl -sL -o oxr.zip https://github.com/KhronosGroup/OpenXR-SDK-Source/releases/download/release-1.1.43/openxr_loader_windows-1.1.43.zip
+          7z x oxr.zip -ooxr > /dev/null
+          arch=$([ "${{ matrix.target }}" = aarch64-pc-windows-msvc ] && echo ARM64 || echo x64)
+          cp oxr/$arch/bin/openxr_loader.dll target/${{ matrix.target }}/release/
+      - name: package
+        run: |
+          d=tem_sim-${GITHUB_REF_NAME//\//-}-${{ matrix.target }}
+          mkdir "$d" && cp -r README.md LICENSE scenarios samples "$d"
+          for b in tem tem-view; do cp target/${{ matrix.target }}/release/$b$( [ "$RUNNER_OS" = Windows ] && echo .exe ) "$d"; done
+          [ "$RUNNER_OS" = Windows ] && cp target/${{ matrix.target }}/release/openxr_loader.dll "$d" || true
+          if [ "$RUNNER_OS" = Windows ]; then 7z a "$d.zip" "$d" > /dev/null; else tar czf "$d.tar.gz" "$d"; fi
+      - uses: actions/upload-artifact@v4
+        with: { name: '${{ matrix.target }}', path: 'tem_sim-*.*' }
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, python, audit, build]
+    permissions: { contents: write }
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: dist, merge-multiple: true, pattern: '*-*-*' }
+      - uses: softprops/action-gh-release@v2
+        with: { files: 'dist/tem_sim*' }

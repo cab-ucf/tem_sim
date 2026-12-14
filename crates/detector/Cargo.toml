@@ -1,0 +1,10 @@
+[package]
+name = "em-detector"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+tem-optics.workspace = true
+twin-core.workspace = true
+rayon.workspace = true

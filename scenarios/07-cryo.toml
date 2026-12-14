@@ -1,0 +1,41 @@
+# Lab 7: unstained vitreous specimen. Weak phase: in focus is invisible; defocus for contrast; watch dose.
+scene = "cryo"
+tutorial = true
+steps = 20
+every = 10
+[controls]
+mag = 4e4
+"obj.focus" = 0.0     # in focus the particles are invisible
+"c2" = 20.8
+exposure = 1.0
+
+[[goal]]
+key = "beam.blank"
+min = 1
+knob = "beam.blank"
+text = "Blank the beam while you plan"
+why = "Ice and protein die at a few tens of e/A^2. BLANK [6] whenever you are not looking."
+
+[[goal]]
+key = "obs.defocus"
+min = -3e-06
+max = -1e-06
+hold = 1.0
+knob = "obj.focus"
+text = "Defocus -1 to -3 um"
+why = "In focus a weak phase object is invisible. Underfocus shifts the CTF so low frequencies (particle shapes) gain contrast."
+
+[[goal]]
+key = "beam.blank"
+max = 0
+knob = "beam.blank"
+text = "Unblank and image"
+why = "BLANK [6] off. Every second now costs dose; the HUD shows e/A^2/s."
+
+[[goal]]
+key = "obs.dose_max"
+min = 1e+20
+max = 2e+21
+hold = 1.0
+text = "Image at 1-20 e/A^2 total"
+why = "Past ~20 e/A^2 high-resolution detail is gone (Grant & Grigorieff); fine structure fades first."

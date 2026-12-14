@@ -1,0 +1,31 @@
+# Lab 4: device cross-section. Si[110] | SiO2 | HfO2 | TiN | poly-Si; zone-axis tilt, interface sharpness.
+scene = "si-device"
+tutorial = true
+steps = 10
+every = 10
+[controls]
+"stage.b" = -0.003
+"stage.a" = 0.004
+mag = 3e5
+"stage.x" = 5e-9
+"obj.focus" = -60e-9
+"c2" = 21.2
+exposure = 1.0
+
+[[goal]]
+key = "stage.a"
+min = -0.0007
+max = 0.0007
+hold = 1.0
+knob = "stage.a"
+text = "Tilt onto the zone axis (alpha)"
+why = "Lattice images need the beam along a zone axis; a few mrad off and the {111} fringes fade. Use TILT [R] alpha until both fringe sets are strongest."
+
+[[goal]]
+key = "stage.b"
+min = -0.0007
+max = 0.0007
+hold = 1.0
+knob = "stage.b"
+text = "...and beta"
+why = "Same with beta. Watch the interfaces sharpen: SiO2 | HfO2 | TiN only look abrupt when the stack is edge-on."

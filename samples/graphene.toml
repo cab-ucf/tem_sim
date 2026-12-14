@@ -1,0 +1,17 @@
+# Monolayer graphene suspended over holey carbon (beam exits through the graphene). Knock-on from the physics:
+# none below ~85 kV, holes from vacancies at 100 kV and up; carbon at the support's exit face sputters slowly.
+name = "graphene"
+contam = 2e-4
+
+[[part]]
+box = [[-3000, -3000, 0], [3000, 3000, 10]]
+amorphous = [[6, 100]]
+structure = "carbon"
+holes = [500, 1400]
+knock_on = "a-c"
+
+[[part]]
+box = [[-3000, -3000, 10.1], [3000, 3000, 10.6]]
+crystal = { cell = [[0.2464, 0, 0], [-0.1232, 0.21339, 0], [0, 0, 1]], basis = [[6, 0, 0, 0.25], [6, 0.33333, 0.66667, 0.25]] }
+zone = [0, 0, 1]
+knock_on = "graphene"

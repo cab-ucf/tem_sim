@@ -1,0 +1,16 @@
+[package]
+name = "tem"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+twin-core.workspace = true
+tem-optics.workspace = true
+tem-specimen.workspace = true
+tem-gpu.workspace = true
+tem-column.workspace = true
+em-detector.workspace = true
+rayon.workspace = true
+serde.workspace = true
+toml.workspace = true

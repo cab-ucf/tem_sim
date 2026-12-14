@@ -1,0 +1,18 @@
+# Monolayer MoS2 suspended over holey carbon. S leaves the exit face above its ~6.8 eV barrier (Komsa et al. 2012;
+# fitted), the entrance S only once the one behind it has gone, Mo (20 eV) not below ~560 kV; an excited S bond
+# (~1.2 eV, Kretschmer et al. 2020) keeps a few barns of sputtering at low voltage.
+name = "mos2"
+contam = 2e-4
+
+[[part]]
+box = [[-3000, -3000, 0], [3000, 3000, 10]]
+amorphous = [[6, 100]]
+structure = "carbon"
+holes = [500, 1400]
+knock_on = "a-c"
+
+[[part]]
+box = [[-3000, -3000, 10.0], [3000, 3000, 10.5]]
+crystal = { cell = [[0.316, 0, 0], [-0.158, 0.27368, 0], [0, 0, 1]], basis = [[42, 0.33333, 0.66667, 0.25], [16, 0.66667, 0.33333, 0.094], [16, 0.66667, 0.33333, 0.406]] }
+zone = [0, 0, 1]
+knock_on = "mos2"

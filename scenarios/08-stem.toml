@@ -1,0 +1,61 @@
+# Lab 8: scanning TEM. Z-contrast with the HAADF detector, the probe angle (Cs), the probe current versus
+# probe size (a LaB6 gun is not bright: small probes need tiny currents), and the Ronchigram.
+scene = "au-np"
+tutorial = true
+steps = 3
+every = 3
+
+[controls]
+mag = 2e5
+c2 = 21.0
+
+[[goal]]
+key = "stem"
+min = 1
+knob = "stem"
+text = "Switch to STEM"
+why = "STEM [N]: a focused probe rasters the field and a detector below the specimen counts what it scatters, pixel by pixel. EXPOSURE is now the frame time."
+
+[[goal]]
+key = "stem.det"
+min = 2
+knob = "stem.det"
+text = "Look with the bright-field detector"
+why = "DETECTOR [Q] to BF (< 10 mrad): by reciprocity it resembles a TEM bright-field image; gold particles are dark."
+
+[[goal]]
+key = "stem.det"
+max = 0
+knob = "stem.det"
+text = "Now the HAADF detector"
+why = "HAADF (70-200 mrad) collects electrons scattered to high angles, roughly ~ Z^1.7: incoherent Z-contrast, gold bright, carbon nearly black, no contrast reversals with focus."
+
+[[goal]]
+key = "obs.probe_alpha"
+min = 8e-3
+max = 12e-3
+knob = "cond_ap.r"
+text = "Choose a 10 mrad probe (C2 AP)"
+why = "The condenser aperture sets the probe semi-angle. Bigger angles mean less diffraction blur but Cs alpha^3 explodes; with Cs = 1 mm the optimum is near 10 mrad."
+
+[[goal]]
+key = "obs.probe"
+max = 1.5e-9
+hold = 1
+knob = "c1"
+text = "Shrink the probe below 1.5 nm (SPOT)"
+why = "The probe is the gun's source demagnified: d ~ sqrt(I / B) / alpha. LaB6 is not bright, so a small probe needs a few pA: raise SPOT (C1) and watch current, size and noise trade off (status line)."
+
+[[goal]]
+key = "mode"
+min = 1
+knob = "mode"
+text = "Look at the Ronchigram"
+why = "DIFF [1] in STEM: the stationary probe's far-field pattern. Defocused, it is a shadow image of the specimen; near focus the centre flattens (circles of infinite magnification from Cs)."
+
+[[goal]]
+key = "mode"
+max = 0
+knob = "mode"
+text = "Back to the scanned image"
+why = "Focus (F) for the sharpest particle edges; the probe size in the status line is the resolution."

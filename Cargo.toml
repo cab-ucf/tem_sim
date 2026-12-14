@@ -1,0 +1,33 @@
+[workspace]
+members = ["crates/*"]
+# Python bindings build on their own with maturin (no libpython in workspace tests).
+exclude = ["py"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+
+[workspace.dependencies]
+twin-core = { path = "crates/core" }
+tem-optics = { path = "crates/optics" }
+tem-specimen = { path = "crates/specimen" }
+tem-column = { path = "crates/column" }
+em-detector = { path = "crates/detector" }
+tem = { path = "crates/tem" }
+tem-gpu = { path = "crates/gpu" }
+num-complex = "0.4"
+rustfft = "6"
+rayon = "1"
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+# Viewer: winit (Windows, macOS, X11, Wayland, BSD, Android, iOS, web) + wgpu (Vulkan, Metal, DX12, GL, WebGPU).
+eframe = { version = "0.36", default-features = false, features = ["default_fonts", "wgpu", "x11", "wayland"] }
+wgpu = "30"
+winit = "0.30"
+glam = "0.33"
+bytemuck = { version = "1", features = ["derive"] }
+
+[profile.test]
+opt-level = 3

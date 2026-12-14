@@ -1,0 +1,27 @@
+# Lab 3: find an Au particle, condense, Scherzer focus (~ -60 nm at 200 kV, Cs 1 mm), lattice fringes.
+scene = "au-np"
+tutorial = true
+steps = 10
+every = 10
+[controls]
+mag = 5e5
+"obj.focus" = 0.0     # start in focus: find Scherzer
+"c2" = 21.2
+exposure = 1.0
+
+[[goal]]
+key = "obs.defocus"
+min = -8e-08
+max = -4e-08
+hold = 2.0
+knob = "obj.focus"
+text = "Scherzer focus (-60 +/- 20 nm)"
+why = "Near Scherzer defocus (-1.2 sqrt(Cs lambda)), the weak-phase CTF has a broad band of one sign before its first zero. This helps thin weak-phase objects; strongly scattering Au still requires thickness, orientation and image simulation to interpret its fringes."
+
+[[goal]]
+key = "obs.alpha_s"
+max = 0.0001
+hold = 1.0
+knob = "c2"
+text = "Spread for coherence (alpha_s < 0.1 mrad)"
+why = "A converged beam is less spatially coherent: the envelope kills fine fringes. Spread a little with INTENSITY [I] and lengthen EXPOSURE [E]."

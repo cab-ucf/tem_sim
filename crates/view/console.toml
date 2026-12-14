@@ -1,0 +1,420 @@
+# Control desk. Pads are sloped panels (tilt deg towards the operator); knob `at` = [col, row]
+# in units of `pitch` from the pad centre (row -1 = back). Every knob is reachable by mouse, touch,
+# keyboard and the side panel (F7).
+#   key    letter: binds the knob to W/S (+ A/D for `pair`); same letter or Esc releases.
+#          digit: presses the button.
+#   step   per detent; px = true: step in image pixels (follows magnification); mul = true: factor.
+#   toggle button: value toggles between 0 and `step`.  alt: control used in diffraction mode.
+#   values: discrete settings; a knob steps through them, a button cycles them.
+#   scale/unit: display only.  style: knob | big | ball | button.
+[[pad]]
+name = "L"
+at = [-0.47, 0.7958, 0.47]
+size = [0.40, 0.03, 0.27]
+tilt = 14
+pitch = 0.075
+
+[[pad]]
+name = "R"
+at = [0.47, 0.7958, 0.47]
+size = [0.40, 0.03, 0.27]
+tilt = 14
+pitch = 0.075
+
+[[knob]]
+name = "FILAMENT"
+ctl = "gun.heat"
+pad = "L"
+at = [-2, -1.3]
+key = "H"
+step = 0.01
+info = "Cathode heating. Raise until emission saturates (the screen stops brightening), then stop: every 3 % more halves the cathode's life."
+
+[[knob]]
+name = "HT"
+ctl = "ht"
+pad = "L"
+at = [-1, -1.3]
+key = "V"
+step = 1
+values = [80000.0, 120000.0, 160000.0, 200000.0]
+scale = 0.001
+unit = "kV"
+info = "Accelerating voltage. Lower HT: more contrast, more radiolysis damage, longer wavelength."
+
+[[knob]]
+name = "SPOT"
+ctl = "c1"
+pad = "L"
+at = [0, -1.3]
+key = "P"
+step = 1.05
+mul = true
+unit = "/m"
+info = "C1 excitation: stronger C1 = smaller spot, less current. In STEM: the probe-current / probe-size trade-off (gun brightness)."
+
+[[knob]]
+name = "GUN TILT"
+ctl = "gun.tilt_x"
+pair = "gun.tilt_y"
+pad = "L"
+at = [1, -1.3]
+key = "G"
+step = 0.0001
+scale = 1000.0
+unit = "mrad"
+info = "Gun tilt: centres the emission cone on the axis; maximise brightness."
+
+[[knob]]
+name = "GUN SHIFT"
+ctl = "gun.shift_x"
+pair = "gun.shift_y"
+pad = "L"
+at = [2, -1.3]
+key = "U"
+step = 1e-07
+scale = 1000000.0
+unit = "µm"
+info = "Gun shift: centres the crossover; set it so the beam does not move when SPOT changes."
+
+[[knob]]
+name = "INTENSITY"
+ctl = "c2"
+stem = "stem.c2"
+stem_step = 1e-7
+pad = "L"
+at = [-2.0, -0.15]
+key = "I"
+step = 0.05
+unit = "/m"
+style = "big"
+info = "C2 (brightness): spreads or converges the beam. In STEM: coarse probe focus (the condenser crossover through the objective prefield), 100 nm per detent."
+
+[[knob]]
+name = "COND AP"
+ctl = "cond_ap.x"
+pair = "cond_ap.y"
+pad = "L"
+at = [-0.8, -0.15]
+key = "C"
+step = 2e-06
+scale = 1000000.0
+unit = "µm"
+info = "Condenser aperture position: centre it so the beam expands concentrically with INTENSITY."
+
+[[knob]]
+name = "COND STIG"
+ctl = "cond.stig_x"
+pair = "cond.stig_y"
+pad = "L"
+at = [0.3, -0.15]
+key = "K"
+step = 0.02
+unit = "/m"
+info = "Condenser stigmator: make the spread beam round."
+
+[[knob]]
+name = "BEAM SHIFT"
+ctl = "beam.shift_x"
+pair = "beam.shift_y"
+pad = "L"
+at = [1.3, -0.15]
+key = "B"
+step = 8
+px = true
+scale = 1000000000.0
+unit = "nm"
+info = "Moves the illuminated area on the specimen."
+
+[[knob]]
+name = "BEAM TILT"
+ctl = "beam.tilt_x"
+pair = "beam.tilt_y"
+pad = "L"
+at = [2.3, -0.15]
+key = "T"
+step = 0.0001
+scale = 1000.0
+unit = "mrad"
+info = "Tilts the illumination: coma-free alignment, voltage centre, dark field."
+
+[[knob]]
+name = "DIFF"
+ctl = "mode"
+pad = "L"
+at = [-2.45, 1.05]
+key = "1"
+toggle = true
+style = "button"
+step = 1
+info = "Diffraction mode: the intermediate lens images the back focal plane."
+
+[[knob]]
+name = "OBJ AP"
+ctl = "obj.ap"
+pad = "L"
+at = [-1.75, 1.05]
+key = "2"
+toggle = true
+style = "button"
+step = 0.01
+values = [0, 0.0025, 0.005, 0.01, 0.02]
+scale = 1000.0
+unit = "mrad"
+info = "Objective aperture (semi-angle): out, then 2.5 / 5 / 10 / 20 mrad. Smaller = more mass-thickness contrast, less resolution."
+
+[[knob]]
+name = "SA AP"
+ctl = "saed.r"
+pad = "L"
+at = [-1.05, 1.05]
+key = "3"
+toggle = true
+style = "button"
+step = 2.5e-07
+values = [0, 1e-07, 2.5e-07, 5e-07]
+scale = 1000000000.0
+unit = "nm"
+info = "Selected-area aperture (radius referred to the specimen): out, 100 / 250 / 500 nm."
+
+[[knob]]
+name = "WOBBLE"
+ctl = "ht.wobble"
+pad = "L"
+at = [-0.35, 1.05]
+key = "4"
+toggle = true
+style = "button"
+step = 1
+values = [0, 1, 2, 3]
+info = "Wobbler: off, HT (voltage centre), objective current (rotation centre), TILT (alpha rocks +/-10 deg: the image stands still only at eucentric height)."
+
+[[knob]]
+name = "FFT"
+ctl = "view.fft"
+pad = "L"
+at = [0.35, 1.05]
+key = "5"
+toggle = true
+style = "button"
+step = 1
+info = "Live FFT on the left monitor (averaged until the view changes)."
+
+[[knob]]
+name = "BLANK"
+ctl = "beam.blank"
+pad = "L"
+at = [1.05, 1.05]
+key = "6"
+toggle = true
+style = "button"
+step = 1
+info = "Beam blanker: no electrons reach the specimen (low-dose: blank while you think)."
+
+[[knob]]
+name = "C2 AP"
+ctl = "cond_ap.r"
+pad = "L"
+at = [1.75, 1.05]
+key = "9"
+toggle = true
+style = "button"
+step = 5e-05
+values = [5e-06, 1e-05, 2.5e-05, 5e-05]
+scale = 2000000.0
+unit = "µm"
+info = "Condenser aperture size (diameter): smaller = less current, smaller convergence, more coherence."
+
+[[knob]]
+name = "MAG / CAM L"
+ctl = "mag"
+alt = "cam.l"
+pad = "R"
+at = [-2, -1.3]
+key = "M"
+step = 1.1
+mul = true
+info = "Magnification (image mode) or camera length (diffraction mode)."
+
+[[knob]]
+name = "STIG"
+ctl = "obj.stig_x"
+pair = "obj.stig_y"
+pad = "R"
+at = [-1, -1.3]
+key = "O"
+step = 2e-09
+scale = 1000000000.0
+unit = "nm"
+info = "Objective stigmator: make Thon rings round."
+
+[[knob]]
+name = "IMAGE SHIFT"
+ctl = "image.shift_x"
+pair = "image.shift_y"
+alt = "diff.shift_x"
+alt_pair = "diff.shift_y"
+alt_step = 5e-4
+pad = "R"
+at = [0, -1.3]
+key = "J"
+step = 8
+px = true
+scale = 1000000000.0
+unit = "nm"
+info = "Image shift (deflectors below the objective). In diffraction: the projector (diffraction) shift, which moves the pattern across the camera, e.g. onto the beam stop. In STEM: scan offset."
+
+[[knob]]
+name = "STAGE Z"
+ctl = "stage.z"
+pad = "R"
+at = [1, -1.3]
+key = "Z"
+step = 1e-07
+scale = 1000000000.0
+unit = "nm"
+info = "Specimen height. Eucentric height: set WOBBLE to TILT and turn Z until the image stops rocking. Shift = coarse (x10), Alt = fine (x0.1)."
+
+[[knob]]
+name = "EXPOSURE"
+ctl = "exposure"
+pad = "R"
+at = [2, -1.3]
+key = "E"
+step = 1.25
+mul = true
+unit = "s"
+info = "Camera exposure time."
+
+[[knob]]
+name = "FOCUS"
+ctl = "obj.focus"
+alt = "diff.focus"
+alt_step = 1e-3
+stem = "obj.focus"
+stem_step = 5e-9
+pad = "R"
+at = [-1.9, -0.1]
+key = "F"
+step = 5e-09
+scale = 1000000000.0
+unit = "nm"
+style = "big"
+info = "Objective focus (image). In diffraction: the intermediate-lens (diffraction) focus, sharpening spots; defocused, each spot becomes an image of the selected area. In STEM: fine probe focus."
+
+[[knob]]
+name = "TILT α/β"
+ctl = "stage.a"
+pair = "stage.b"
+pad = "R"
+at = [-0.55, -0.05]
+key = "R"
+step = 0.008727
+scale = 57.2958
+unit = "°"
+info = "Goniometer tilt: alpha about the holder axis, beta across it. Simulator hard stops: ±70° per axis (illustrative holder)."
+
+[[knob]]
+name = "STAGE XY"
+ctl = "stage.x"
+pair = "stage.y"
+pad = "R"
+at = [1.9, -0.05]
+key = "X"
+step = 8
+px = true
+scale = 1000000000.0
+unit = "nm"
+style = "ball"
+info = "Trackball: moves the specimen (the stage creeps for a minute after big moves)."
+
+[[knob]]
+name = "SCREEN"
+ctl = "screen.up"
+pad = "R"
+at = [-2.25, 1.05]
+key = "7"
+toggle = true
+style = "button"
+step = 1
+info = "Lift the viewing screen: the beam then reaches the camera (screen dark)."
+
+[[knob]]
+name = "LN2 TRAP"
+ctl = "cold_trap"
+pad = "R"
+at = [-1.35, 1.05]
+key = "8"
+toggle = true
+style = "button"
+step = 1
+info = "LN2 cold trap filled: contamination 10x slower."
+
+[[knob]]
+name = "OBJ AP POS"
+ctl = "obj_ap.x"
+pair = "obj_ap.y"
+pad = "R"
+at = [0.65, -0.05]
+key = "Y"
+step = 5e-4
+scale = 1e3
+unit = "mrad"
+info = "Objective aperture position: move it onto a diffraction spot (seen in DIFF) for displaced-aperture dark field."
+
+[[knob]]
+name = "ZL"
+ctl = "filter.zl"
+pad = "R"
+at = [0.45, 1.05]
+key = "L"
+toggle = true
+style = "button"
+step = 1
+info = "Zero-loss energy filter: removes electrons that lost energy (plasmons), which arrive chromatically blurred. Sharper, higher-contrast images of thick specimens; also a thickness probe (status shows t / lambda)."
+
+[[knob]]
+name = "STOP"
+ctl = "beam_stop"
+pad = "R"
+at = [-0.45, 1.05]
+key = "0"
+toggle = true
+style = "button"
+step = 1
+info = "Beam stop: blocks the direct beam in diffraction so it neither saturates nor burns the camera."
+
+[[knob]]
+name = "STEM"
+ctl = "stem"
+pad = "R"
+at = [1.35, 1.05]
+key = "N"
+toggle = true
+style = "button"
+step = 1
+info = "Scanning mode: the condenser aperture sets the probe angle (10 um ~ 10 mrad), SPOT the probe current; EXPOSURE is the frame time. DIFF [1] shows the Ronchigram."
+
+[[knob]]
+name = "DET"
+ctl = "stem.det"
+pad = "R"
+at = [2.25, 1.05]
+key = "Q"
+toggle = true
+style = "button"
+step = 1
+values = [0, 1, 2]
+info = "STEM detector: HAADF (70-200 mrad, Z-contrast), ADF (30-70 mrad), BF (< 10 mrad)."
+
+[[knob]]
+name = "LOW-D"
+ctl = "lowdose"
+pad = "L"
+at = [2.45, 1.05]
+key = "Minus"
+toggle = true
+style = "button"
+step = 1
+values = [0, 1, 2, 3]
+info = "Low-dose: SEARCH (low mag), FOCUS (beside the target, so the target is not burned while focusing), EXPOSURE (the target). Each state remembers its own optics."
