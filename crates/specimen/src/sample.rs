@@ -167,7 +167,7 @@ pub fn parse_seeded(src: &str, seed: u64) -> Result<Scene, String> {
     Ok(Scene { name: f.name, parts, contam: f.contam * 1e-29, temperature: f.temperature, fields: f.cnt.into_iter().map(|mut c| {
         c.seed ^= seed.wrapping_mul(0x9E37_79B9_7F4A_7C15);
         std::sync::Arc::new(crate::cnt::Field::new(c))
-    }).collect(), phonon: None })
+    }).collect(), phonon: None, atoms_max: f64::INFINITY })
 }
 
 /// Course presets, then every `*.toml` in `dir` (sorted). Bad files are reported, not fatal.

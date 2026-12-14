@@ -51,16 +51,13 @@ pub const STAGE_LIMIT:f64=70.0*PI/180.0;
 pub fn stage_angle(a:f64)->f64 { a.clamp(-STAGE_LIMIT,STAGE_LIMIT) }
 
 /// An n x n image moved so the window moved by d pixels; uncovered pixels take the image mean.
-fn slide(im: &[f32], n: usize, d: [f64; 2]) -> Vec<f32> {
+fn slide(im: &[f32], n: usize, d: [f64; 2], s: f64) -> Vec<f32> {
     if im.len() != n * n {
         return im.to_vec();
     }
-    let fill = im.iter().sum::<f32>() / (n * n) as f32;
-    let (dx, dy) = (d[0] as i64, d[1] as i64);
-    (0..n * n).map(|i| {
-        let (x, y) = ((i % n) as i64 + dx, (i / n) as i64 + dy);
-        if x < 0 || y < 0 || x >= n as i64 || y >= n as i64 { fill } else { im[y as usize * n + x as usize] }
-    }).collect()
+    let (fill, h) = (im.iter().sum::<f32>() / (n * n) as f32, n as f64 / 2.0);
+    let at = |i: usize, d: f64| (((i as f64 + 0.5 - h) * s + h + d).floor() as i64).try_into().ok().filter(|&x: &usize| x < n);
+    (0..n * n).map(|i| at(i % n, d[0]).zip(at(i / n, d[1])).map_or(fill, |(x, y)| im[y * n + x])).collect()
 }
 
 pub fn ctl(b: &Bus, k: &str) -> f64 {
@@ -893,6 +890,12 @@ pub struct Tem {
     phosphor: Vec<f32>,
     /// Window position (px) of the frame and phosphor on show: while a new view bakes, they slide with the stage.
     seen_q: [f64; 2],
+    /// Pixel size of the frame on show; where the view was without drift, and for how long it has rested.
+    seen_dx: f64,
+    was: [f64; 3],
+    rest: f64,
+    /// One thread, real time (the browser): see `sim_with`.
+    pub realtime: bool,
     /// The view moved this step (pan or a new bake), not just the optics.
     view_moved: bool,
     fft_key: Option<(Imaging, [i64; 15])>,
@@ -978,6 +981,10 @@ impl Tem {
             phosphor: vec![0.0; n * n],
             fft_key: None,
             seen_q: [0.0; 2],
+            seen_dx: 0.0,
+            was: [0.0; 3],
+            rest: 0.0,
+            realtime: false,
             view_moved: false,
             truth: Arc::new(Image { w: 0, h: 0, px: vec![] }),
             views: vec![Box::new(views::Eds), Box::new(views::Eels)],
@@ -1216,7 +1223,8 @@ impl Module for Tem {
         // Padded size: n + n/4 at least; grows in 10 % steps (to 3n), shrinks only below 2/3 of what it is, so
         // focusing does not churn it.
         let want = n + 2 * r + n / 8;
-        let cap = 2 * n;
+        // Real time: a quarter of the view, whatever the reach (far out of focus the view's rim wraps a little).
+        let cap = if self.realtime { n + n / 4 } else { 2 * n };
         let fit = |w: usize| if w <= self.m { self.m } else { smooth235(((w as f64 * 1.1) as usize).min(cap)) };
         if self.mv < want.min(cap) || 3 * fit(want) < 2 * self.mv {
             self.mv = fit(want);
@@ -1244,15 +1252,14 @@ impl Module for Tem {
         // view of radiation-sensitive matter from 0.1 e/A^2.
         let atoms = !self.scene.fields.is_empty() || self.scene.parts.iter().any(|p| p.mat.tube.is_some() || p.mat.ko.is_some());
         let d0 = if self.scene.radiolysis().is_some() { 1e19 } else if atoms && dx <= tem_specimen::ATOMIC_DX { 1e22 } else { f64::INFINITY };
-        let ko = if self.dmax > d0 { ((self.dmax / d0).ln() / 1.25f64.ln()).floor() as i64 } else { -1 };
+        let ko = if self.dmax > d0 && !self.realtime { ((self.dmax / d0).ln() / 1.25f64.ln()).floor() as i64 } else { -1 };
         // A bake serves any view whose field it covers at the sampling the view wants (to 1.5x oversampling): its
         // magnification, like its pan, only picks what is resampled. Short of that sampling, a live frontend shows it
         // while a finer bake runs; a deterministic run bakes again.
         let (atomic, want) = (dx <= tem_specimen::ATOMIC_DX, bake_dx(dx, level, self.oversample));
-        // Live: a blocking bake is a quick preview at the view grid, refined (oversampled) in the background, or
-        // without threads (browser worker) once the view has rested a second; deterministic runs (tests, the
-        // scenario runner) bake at full accuracy directly.
-        let quick = self.async_bake || self.interactive;
+        // Live with threads: a blocking bake is a quick preview at the view grid, refined (oversampled) in the
+        // background; one thread and deterministic runs (tests, the scenario runner) bake at full accuracy directly.
+        let quick = self.async_bake;
         // `bko`: the dose epoch to judge the bake at (its own, or the current one when asking whether only the epoch
         // keeps it from serving).
         let state_at = |b: &Bake, bko: i64| {
@@ -1289,8 +1296,14 @@ impl Module for Tem {
         self.controls = controls;
         // Background work waits until the controls rest: a refine (4x a preview) or a re-centring bake started while
         // the stage moves holds the bake pool when the next unusable view needs it.
+        // Real time: while the view moves (stage, image shift, magnification; not drift), or a bake is due and the
+        // controls have not rested, nothing is rendered: the frame on show follows the view (at the end of the step).
+        let now = [q[0] * dx - self.drift[0], q[1] * dx - self.drift[1], dx];
+        let moving = (now[0] - self.was[0]).hypot(now[1] - self.was[1]) > 0.5 * dx || now[2] != self.was[2];
+        (self.was, self.rest) = (now, if moving { 0.0 } else { self.rest + dt });
+        let hold = self.realtime && !diff && c("stem") == 0.0 && self.vkey.is_some() && self.image.is_some() && (self.rest < 0.15 || (st == 0 && self.calm < 0.15));
         let refine = quick && st >= 1 && level != 0 && self.bake.as_ref().is_some_and(|b| b.over < self.oversample) && self.calm > 1.5;
-        if self.pending.is_none() && (st == 0 || (self.async_bake && st == 1 && self.calm > 0.5) || refine) {
+        if self.pending.is_none() && !hold && (st == 0 || (self.async_bake && st == 1 && self.calm > 0.5) || refine) {
             let sync = !(self.async_bake && self.bake.is_some());
             let (x0, y0) = match (&self.bake, refine && st == 2) {
                 (Some(b), true) => (b.x0, b.y0),
@@ -1320,7 +1333,7 @@ impl Module for Tem {
             }
         }
         let bk = self.bake.clone().expect("baked");
-        let render_pending = state(&bk) == 0;
+        let render_pending = hold || state(&bk) == 0;
 
         // Dose everywhere the beam is (and the gas radiolysis makes, if the specimen holds it).
         let chem = self.scene.radiolysis().cloned();
@@ -1375,7 +1388,8 @@ impl Module for Tem {
         let ap_c = [c("obj_ap.x"), c("obj_ap.y")];
         let qa = |x: f64| (x * 1e4).round() as i64; // 0.1 mrad: diffraction contrast is tilt sensitive
         let zlf = c("filter.zl") != 0.0;
-        let mut vkey = [bk.id as i64, (q[0] * 8.0).round() as i64, (q[1] * 8.0).round() as i64, dx.to_bits() as i64, dk, beta.to_bits() as i64, contam.to_bits() as i64, kv as i64, qa(tilt[0]) * 100_003 + qa(tilt[1]), qa(il.tilt[0]) * 100_003 + qa(il.tilt[1]), qa(ap_c[0]) * 100_003 + qa(ap_c[1]), zlf as i64+2*diff as i64, stem as i64 * 10 + c("stem.det") as i64, probe_alpha(b).to_bits() as i64, m as i64];
+        let sub = if self.realtime { 1.0 } else { 8.0 }; // drift re-renders the view per pixel in real time, else per 1/8
+        let mut vkey = [bk.id as i64, (q[0] * sub).round() as i64, (q[1] * sub).round() as i64, dx.to_bits() as i64, dk, beta.to_bits() as i64, contam.to_bits() as i64, kv as i64, qa(tilt[0]) * 100_003 + qa(tilt[1]), qa(il.tilt[0]) * 100_003 + qa(il.tilt[1]), qa(ap_c[0]) * 100_003 + qa(ap_c[1]), zlf as i64+2*diff as i64, stem as i64 * 10 + c("stem.det") as i64, if stem { probe_alpha(b).to_bits() as i64 } else { 0 }, m as i64];
         // Contamination alone re-processes at most once a second: a bright gun (X-FEG) grows it 0.1 nm per frame.
         if let Some(o) = self.vkey.filter(|o| o[4] != vkey[4] && (0..vkey.len()).all(|i| i == 4 || o[i] == vkey[i])) {
             if t - self.contam_t < 1.0 {
@@ -1385,7 +1399,7 @@ impl Module for Tem {
             }
         }
         self.view_moved = self.vkey.is_some_and(|v| v[1..3] != vkey[1..3] || v[0] != vkey[0]);
-        if self.vkey != Some(vkey) {
+        if self.vkey != Some(vkey) && !hold {
             let mut w = self.exit_on(&bk, &winm);
             let cropped = self.cropped(&bk, &winm, beta, l);
             let rho: Vec<(u8, bool, Vec<f32>)> = bk.rho.iter().map(|r| (r.z, r.atoms, resample(&bk, &r.map, &winm, TENT))).collect();
@@ -1448,7 +1462,7 @@ impl Module for Tem {
                 let (lo, hi) = p.shape.bbox();
                 let len = beam.iter().map(|b| b * b).sum::<f64>().sqrt();
                 let tmax = 1.01 * (0..3).map(|d| (hi[d] - lo[d]) * len / beam[d].abs()).fold(f64::INFINITY, f64::min);
-                Some((i, Arc::new((tmax, many_beam(lat, kv, rotation, il.tilt, ap_c, beta, tmax, 40)))))
+                Some((i, Arc::new((tmax, many_beam(lat, kv, rotation, il.tilt, ap_c, beta, tmax, if self.realtime { 12 } else { 40 })))))
             }).collect();
             for (i, t) in fresh {
                 self.columns.insert((i, ok), t);
@@ -1729,7 +1743,7 @@ impl Module for Tem {
             if let Some(img) = self.ensemble.as_ref().filter(|e| e.0 == key).and_then(|e| e.1.try_recv().ok()) {
                 (self.image, self.ensemble) = (Some((im, gm, img, false)), None);
             }
-            if self.image.as_ref().is_none_or(|t| (t.0, t.1) != (im, gm)) || (preview && self.still > 0.25) {
+            if !hold && (self.image.as_ref().is_none_or(|t| (t.0, t.1) != (im, gm)) || (preview && self.still > 0.25)) {
                 let preview = self.interactive && (moved || self.async_bake);
                 if self.async_bake && !moved && self.ensemble.as_ref().is_none_or(|e| e.0 != key) {
                     let (tx, rx) = mpsc::channel();
@@ -1888,9 +1902,12 @@ impl Module for Tem {
         let (a1r, live_fft) = (a1[0].hypot(a1[1]), !diff && c("view.fft") != 0.0 && up);
         let key = [dx.to_bits(), diff as u64, stem as u64, self.cur as u64, exposure.to_bits(), up as u64];
         if self.camera_key != Some(key) {
+            // Live, a change of magnification alone keeps the frame on show: it zooms until the next is in.
+            if !(self.interactive && self.camera_key.is_some_and(|k| k[1..4] == key[1..4] && k[5] == key[5])) {
+                b.screens.remove("screen");
+            }
             self.camera = Acquisition::default();
             self.camera_key = Some(key);
-            b.screens.remove("screen");
             self.fft_key = None;
         }
         self.frame += 1;
@@ -1898,6 +1915,9 @@ impl Module for Tem {
         let shown = up || (stem && !diff);
         if render_pending {
             self.camera = Acquisition::default();
+        } else if self.interactive && self.calm == 0.0 {
+            // Live, a turned control keeps the last 0.15 s of the exposure: the monitor follows the hand.
+            self.camera.keep(0.15);
         }
         let active = shown && !render_pending;
         let rate: Vec<f32> = mean.iter().map(|&x| x / exposure as f32).collect();
@@ -1918,6 +1938,12 @@ impl Module for Tem {
             b.obs.insert("obs.camera_dx".into(), dx);
             b.obs.insert("obs.camera_time".into(), t + dt - self.camera.elapsed);
             px
+        } else if self.interactive && active && self.camera.frames == 0 && self.camera.elapsed > 0.0 && !(stem && !diff) {
+            // Live, until the first whole frame: the exposure so far, scaled to the whole, so the monitor follows at
+            // once and clears as it fills.
+            let seed = self.seed ^ (self.frame as u64).wrapping_mul(0x9E37_79B9);
+            let k = (exposure / self.camera.elapsed) as f32;
+            sc.det.expose(&self.camera.sum, &self.mtf, [0.0; 2], seed, &self.fft).iter().map(|x| x * k).collect()
         } else if shown {
             b.screens.get("screen").map_or_else(|| vec![0.0; n * n], |im| im.px.clone())
         } else {
@@ -2011,19 +2037,20 @@ impl Module for Tem {
                 b.screens.remove(name);
             }
         }
-        // A view still baking: what is on show slides with the stage (and image shift), so the specimen visibly
-        // follows the joystick at once; the new view replaces it when ready. A fresh frame resets the reference.
+        // A view not rendered yet: what is on show follows the stage, the image shift and the magnification, so the
+        // specimen visibly answers the controls at once; the new view replaces it when ready.
         let mut img = img;
-        if render_pending && !diff {
-            let d = [(q[0] - self.seen_q[0]).round(), (q[1] - self.seen_q[1]).round()];
-            if d != [0.0; 2] {
-                img = slide(&img, n, d);
-                self.phosphor = slide(&self.phosphor, n, d);
+        if render_pending && !diff && self.seen_dx > 0.0 {
+            let z = dx / self.seen_dx;
+            let d = [q[0] * z - self.seen_q[0], q[1] * z - self.seen_q[1]].map(|d| if z == 1.0 { d.round() } else { d });
+            if d != [0.0; 2] || z != 1.0 {
+                img = slide(&img, n, d, z);
+                self.phosphor = slide(&self.phosphor, n, d, z);
                 b.screens.insert("phosphor".into(), Arc::new(Image { w: n, h: n, px: self.phosphor.clone() }));
-                self.seen_q = [self.seen_q[0] + d[0], self.seen_q[1] + d[1]];
+                (self.seen_q, self.seen_dx) = ([(self.seen_q[0] + d[0]) / z, (self.seen_q[1] + d[1]) / z], dx);
             }
         } else if !render_pending {
-            self.seen_q = q;
+            (self.seen_q, self.seen_dx) = (q, dx);
         }
         b.screens.insert("screen".into(), Arc::new(Image { w: n, h: n, px: img }));
         None
@@ -2126,14 +2153,23 @@ fn sim_with(s: &Scenario, async_bake: bool) -> Result<Sim, String> {
     let cur = lib.iter().position(|x| x.name == name).ok_or(format!("unknown scene {name}; have {:?}", lib.iter().map(|x| &x.name).collect::<Vec<_>>()))?;
     let mut scope = Scope::named(&s.get("instrument", String::new()))?;
     (scope.exchange, scope.stage_speed) = (s.get("exchange", scope.exchange), s.get("stage_speed", scope.stage_speed));
-    (scope.wander, scope.backlash) = (s.get("wander", scope.wander), s.get("backlash", scope.backlash));
+    // Real time on one thread (the browser, or `realtime = true`): the projection model at the view's own sampling,
+    // atoms where the view holds few enough of them, no damage re-rendering, and a blocking bake waits until the
+    // controls rest.
+    let realtime = !async_bake && s.get("realtime", cfg!(target_arch = "wasm32"));
+    // A console answers the hand: the play in the stage drive is there for a scenario that asks for it.
+    (scope.wander, scope.backlash) = (s.get("wander", scope.wander), s.get("backlash", if async_bake || realtime { 0.0 } else { scope.backlash }));
     (scope.cs, scope.cc, scope.de_ev) = (s.get("cs", scope.cs), s.get("cc", scope.cc), s.get("de_ev", scope.de_ev));
+    let lib = if realtime { lib.into_iter().map(|s| Arc::new(Scene { atoms_max: 1e5, ..(*s).clone() })).collect() } else { lib };
     let mut tem = Tem::new(scope, lib, cur, s.get("n", 512), s.seed);
     tem.samples = samples;
     tem.async_bake = async_bake;
     tem.oversample = s.get("oversample", OVERSAMPLE as i64).max(1) as usize;
-    tem.interactive = async_bake || cfg!(target_arch = "wasm32");
-    let mut sim = Sim::new(s.get("budget", 0.5)).add(tem);
+    (tem.realtime, tem.interactive) = (realtime, async_bake || realtime);
+    if realtime {
+        tem.oversample = 1;
+    }
+    let mut sim = Sim::new(if realtime { f64::INFINITY } else { s.get("budget", 0.5) }).add(tem);
     sim.bus.controls.extend(DEFAULTS.iter().map(|&(k, v)| (k.to_string(), v)));
     sim.bus.controls.insert("specimen".into(), cur as f64);
     s.apply(&mut sim);
@@ -2161,20 +2197,25 @@ mod tests {
     }
 
     #[test]
-    fn browser_preview_bake_refines_once_the_view_rests() {
-        // No threads: an atomic view is first baked on the view grid, then oversampled after a second at rest;
-        // a coarse view needs no oversampling and is baked once.
-        for (mag, over, bakes) in [(5e5, 2, 2), (5e4, 2, 1)] {
-            let mut t = tem(presets::au_np(1), 64);
-            (t.interactive, t.level) = (true, 1);
-            let mut b = Bus::default();
-            b.controls.extend(DEFAULTS.iter().map(|&(k, v)| (k.to_string(), v)));
-            b.controls.insert("mag".into(), mag);
-            t.step(0.0, 0.1, &mut b);
-            let first = t.bake.as_ref().unwrap().over;
-            (1..=8).for_each(|i| { t.step(0.3 * i as f64, 0.3, &mut b); });
-            assert_eq!((first, t.bake.as_ref().unwrap().over, t.bakes), (3 - bakes, over, bakes as u64), "mag {mag}");
-        }
+    fn real_time_frames_follow_the_stage_and_the_magnification_at_once() {
+        // One thread: a pan or a zoom is on the monitor the step it is made, as the frame on show moved and scaled,
+        // and the view itself is rendered once the controls rest.
+        let s: Scenario = toml::from_str("scene = \"au-np\"\nn = 64\nrealtime = true\nwander = 0\n[controls]\nmag = 2e5\n\"screen.up\" = 1\nexposure = 0.05").unwrap();
+        let mut sim = sim_from(&s).unwrap();
+        let shot = |sim: &mut Sim, key: &str, v: f64| {
+            (0..20).for_each(|_| sim.step(0.05));
+            let (a, dx) = (sim.bus.screens["screen"].px.clone(), sim.bus.obs["obs.camera_dx"]);
+            sim.input(key, if key == "mag" { v } else { ctl(&sim.bus, key) + v * dx });
+            sim.step(0.05);
+            assert_eq!(sim.bus.obs["obs.render_pending"], 1.0, "{key}");
+            (a, sim.bus.screens["screen"].px.clone())
+        };
+        let (a, b) = shot(&mut sim, "stage.x", 10.0);
+        assert!((0..64 * 64).filter(|i| i % 64 < 54).all(|i| b[i] == a[i + 10]), "ten pixels of stage are ten pixels of image");
+        let (a, b) = shot(&mut sim, "mag", 4e5);
+        assert!((0..64 * 64).all(|i| b[i] == a[(16 + i / 64 / 2) * 64 + 16 + i % 64 / 2]), "twice the magnification is the middle, twice the size");
+        (0..10).for_each(|_| sim.step(0.05));
+        assert_eq!((sim.bus.obs["obs.render_pending"], sim.bus.obs["obs.camera_dx"]), (0.0, 20e-6 / 4e5));
     }
 
     /// validation/talos.md: what the twin's optics can check of the Talos datasheet.

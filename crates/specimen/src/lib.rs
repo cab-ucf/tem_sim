@@ -315,6 +315,9 @@ pub struct Scene {
     /// A frozen-phonon configuration: atoms displaced by their thermal vibration (rms sqrt(B / 8 pi^2) per axis)
     /// in place of the Debye-Waller-smeared potential, so thermal diffuse scattering comes out of the multislice.
     pub phonon: Option<u64>,
+    /// Most atoms one part may put in a view before it is rendered as continuum instead: all of them, unless a
+    /// real-time frontend sets a limit (a bake costs about a microsecond an atom).
+    pub atoms_max: f64,
 }
 
 impl Scene {
@@ -326,7 +329,7 @@ impl Scene {
 
 impl Default for Scene {
     fn default() -> Self {
-        Self { name: String::new(), parts: vec![], contam: 0.0, fields: vec![], temperature: 293.0, phonon: None }
+        Self { name: String::new(), parts: vec![], contam: 0.0, fields: vec![], temperature: 293.0, phonon: None, atoms_max: f64::INFINITY }
     }
 }
 
@@ -493,6 +496,10 @@ impl Scene {
         let fine=lod_dx<=ATOMIC_DX; let n=w.g.n;
         let parts=self.parts_in(w,rotation);
         let bounds:Vec<_>=parts.iter().map(|p| { let (lo,hi)=p.shape.bbox(); rotation.bounds(lo,hi,w) }).collect();
+        let as_atoms=|p:&Part,b:&Option<([f64;3],[f64;3])>| fine && p.mat.atomistic && (p.mat.tube.is_some() || b.is_some_and(|(lo,hi)| {
+            let (a,b)=part_box(p,rotation,lo,hi);
+            (0..3).map(|d| (b[d]-a[d]).max(0.0)).product::<f64>()*p.mat.species.iter().map(|s| s.1).sum::<f64>()<=self.atoms_max
+        }));
         let (zs,total)=self.slice_span(w,dz,rotation);
         let ns=k1-k0;
         let z0=zs+k0 as f64*dz;
@@ -510,7 +517,7 @@ impl Scene {
         let mut atoms=vec![];
         for (id,p) in parts.iter().enumerate() {
             let Some((lo,hi))=bounds[id] else { continue; };
-            if fine && p.mat.atomistic {
+            if as_atoms(p,&bounds[id]) {
                 let (lo,hi)=([lo[0],lo[1],lo[2].max(slab[0])],[hi[0],hi[1],hi[2].min(slab[1])]);
                 if lo[2]>hi[2] { continue; }
                 let (a,b)=part_box(p,rotation,lo,hi);
@@ -531,7 +538,7 @@ impl Scene {
             }
         }
         for &(c,r) in &voids {
-            let held:Vec<(u8,f64)>=parts.iter().filter(|q| !(fine && q.mat.atomistic) && q.shape.inside(c)).flat_map(|q| q.mat.species.iter().map(|&(z,n)|(z,-n))).collect();
+            let held:Vec<(u8,f64)>=parts.iter().zip(&bounds).filter(|(q,b)| !as_atoms(q,b) && q.shape.inside(c)).map(|q| q.0).flat_map(|q| q.mat.species.iter().map(|&(z,n)|(z,-n))).collect();
             let void=Part { shape:Shape::Ball(c,r), mat:Material::continuum(&held) };
             let (bl,bh)=void.shape.bbox();
             if let Some((lo,hi))=rotation.bounds(bl,bh,w) { fill(&void,parts.len(),w,rotation,&mut s,lo,hi,k0==0,None); }

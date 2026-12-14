@@ -20,16 +20,14 @@ fn shift(a: &[f32], b: &[f32]) -> (i64, i64) {
 }
 /// The basic thing: move the stage and the specimen moves, at once (the stale view slides while the new one bakes)
 /// and then exactly (the rebaked view is the view of a microscope that started there). Talos, Au particle at HRTEM
-/// magnification, the Talos's 2 nm play.
+/// magnification, the Talos's 2 nm play (a console has none unless the scenario asks).
 #[test]
 fn the_specimen_follows_the_stage_at_once() {
     let live = |play: bool, x: f64| {
         let mut s = twin_core::Scenario::load(concat!(env!("CARGO_MANIFEST_DIR"), "/../../scenarios/03-au-hrtem.toml")).unwrap();
         s.extra.insert("instrument".into(), "talos-f200x".into());
         s.extra.insert("n".into(), 256i64.into());
-        if !play {
-            s.extra.insert("backlash".into(), 0.0.into());
-        }
+        s.extra.insert("backlash".into(), if play { 2e-9 } else { 0.0 }.into());
         let mut sim = tem::sim_live(&s).unwrap();
         // Focus near the particles' exit plane (focus is measured from the specimen's z = 0 plane, the particles
         // lie 10-26 nm below), the cold trap in: what changes is where the specimen is.

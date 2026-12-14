@@ -9,12 +9,24 @@ use twin_core::Rng;
 /// A slow renderer may skip readouts, but it must not speed up the acquisition clock.
 #[derive(Default)]
 pub struct Acquisition {
-    sum: Vec<f32>,
+    /// Expected counts of the exposure so far.
+    pub sum: Vec<f32>,
     pub elapsed: f64,
     pub frames: u64,
 }
 
 impl Acquisition {
+    /// Forget all but the last `t` seconds of the exposure so far and start counting frames again (a live view
+    /// following a turned control: what it shows is no older than `t`).
+    pub fn keep(&mut self, t: f64) {
+        if self.elapsed > t {
+            let k = (t / self.elapsed) as f32;
+            self.sum.iter_mut().for_each(|s| *s *= k);
+            self.elapsed = t;
+        }
+        self.frames = 0;
+    }
+
     pub fn integrate(&mut self, rate: &[f32], mut dt: f64, duration: f64) -> Option<Vec<f32>> {
         assert!(dt.is_finite() && dt >= 0.0 && duration.is_finite() && duration > 0.0);
         if self.sum.len() != rate.len() {
