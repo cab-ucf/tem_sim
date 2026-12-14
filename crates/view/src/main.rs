@@ -945,7 +945,7 @@ impl App {
                 Some(Hit::Knob(k)) => { Self::bind(&mut self.wheel, k); self.operator.touch(k); }
                 Some(Hit::Part(pi)) if ["Binocular", "Eyepiece"].iter().any(|n| self.m.parts[pi].name.starts_with(n)) => self.bino ^= true,
                 Some(Hit::Part(pi)) if self.m.parts[pi].name.starts_with("Room light") => self.lights = if self.lights > 0.5 { 0.12 } else { 1.0 },
-                Some(Hit::Part(pi)) if self.m.objs.iter().any(|o| o.part == pi && o.tex > 0 && o.tex < 4) || self.m.parts[pi].name.ends_with("monitor") => self.live = true,
+                Some(Hit::Part(pi)) if self.m.objs.iter().any(|o| o.part == pi && o.tex > 0 && o.tex < 4 && !o.cut) || self.m.parts[pi].name.ends_with("monitor") => self.live = true,
                 Some(Hit::Part(pi)) if self.view == View::Walk && self.m.parts[pi].name == "Floor" => {
                     // Touch screens: tap the floor to walk there.
                     let (o, d) = resp.interact_pointer_pos().map(|s| p.ray(s)).unwrap_or((self.pose.0, self.pose.1));

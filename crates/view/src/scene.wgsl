@@ -198,28 +198,6 @@ fn lit(w: vec3<f32>, n: vec3<f32>) -> f32 {
     return k / weight;
 }
 
-// Acquisition-software window (linear, emissive): toolbar, blue panels, parameter list, taskbar.
-fn ui(uv: vec2<f32>) -> vec3<f32> {
-    var c = vec3<f32>(0.02, 0.085, 0.42);
-    if uv.y < 0.07 {
-        c = vec3<f32>(0.09, 0.15, 0.32);
-        if uv.y > 0.02 && uv.y < 0.05 && fract(uv.x * 36.0) < 0.55 {
-            c = vec3<f32>(0.30, 0.45, 0.75);
-        }
-    } else if uv.y > 0.95 {
-        c = vec3<f32>(0.008, 0.01, 0.02);
-    } else if uv.x > 0.64 {
-        let r = fract(uv.y * 30.0);
-        if r > 0.3 && r < 0.62 && fract(uv.x * 7.0 + floor(uv.y * 30.0) * 0.37) < 0.7 {
-            c = vec3<f32>(0.40, 0.52, 0.80);
-        }
-        if uv.y > 0.6 && uv.y < 0.78 {
-            c = vec3<f32>(0.75, 0.80, 0.88);
-        }
-    }
-    return c;
-}
-
 // Photographic response: a gentle toe and a soft shoulder.
 fn film(x: vec3<f32>) -> vec3<f32> {
     return pow(1.0 - exp(-x), vec3<f32>(1.2));
@@ -275,13 +253,13 @@ fn shade(i: VOut, ff: bool) -> vec4<f32> {
         let fr = 0.04 + 0.96 * pow(1.0 - max(dot(nn, vv), 0.0), 5.0);
         return vec4<f32>(t + aces(env(reflect(-vv, nn), i.w, 0.08) * g.cut.w) * fr, 1.0);
     } else if i.mat.x > 0.5 {
-        // Room monitors run the acquisition software: the live image sits in its window, the rest is the UI.
+        // A room monitor shows its image square and centred on a dark screen.
         var tuv = i.uv;
         var chrome = vec3<f32>(-1.0);
         if i.mat.w < 0.5 {
-            let q = (i.uv - vec2<f32>(0.32 - 0.415 * hw, 0.09)) / vec2<f32>(0.83 * hw, 0.83);
+            let q = (i.uv - vec2<f32>(0.5 - 0.47 * hw, 0.03)) / vec2<f32>(0.94 * hw, 0.94);
             if any(q < vec2<f32>(0.0)) || any(q > vec2<f32>(1.0)) {
-                chrome = ui(i.uv);
+                chrome = vec3<f32>(0.004, 0.005, 0.008);
             }
             tuv = q;
         }
