@@ -53,7 +53,6 @@ jobs:
           - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu }
           - { os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu }
           - { os: windows-latest, target: x86_64-pc-windows-msvc }
-          - { os: windows-latest, target: aarch64-pc-windows-msvc }
           - { os: macos-latest, target: aarch64-apple-darwin }
           - { os: macos-latest, target: x86_64-apple-darwin }
     runs-on: ${{ matrix.os }}
@@ -73,8 +72,7 @@ jobs:
         run: |
           curl -sL -o oxr.zip https://github.com/KhronosGroup/OpenXR-SDK-Source/releases/download/release-1.1.43/openxr_loader_windows-1.1.43.zip
           7z x oxr.zip -ooxr > /dev/null
-          arch=$([ "${{ matrix.target }}" = aarch64-pc-windows-msvc ] && echo ARM64 || echo x64)
-          cp oxr/$arch/bin/openxr_loader.dll target/${{ matrix.target }}/release/
+          cp oxr/x64/bin/openxr_loader.dll target/${{ matrix.target }}/release/
       - name: package
         run: |
           d=tem_sim-${GITHUB_REF_NAME//\//-}-${{ matrix.target }}
