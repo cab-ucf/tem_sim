@@ -245,6 +245,8 @@ fn shade(i: VOut, ff: bool) -> vec4<f32> {
     // Texture-coordinate derivatives, taken while control flow is still uniform (mip selection for ink).
     let du = dpdx(i.uv);
     let dv = dpdy(i.uv);
+    // Height / width of the surface the unit uv square covers: keeps a monitor's image window square.
+    let hw = length(dpdy(i.w) * du.x - dpdx(i.w) * dv.x) / length(dpdx(i.w) * dv.y - dpdy(i.w) * du.y);
     let cut = i.mat.w > 0.5 && g.cut.z > 0.5;
     if removed(i.w, i.mat.w) {
         discard;
@@ -277,7 +279,7 @@ fn shade(i: VOut, ff: bool) -> vec4<f32> {
         var tuv = i.uv;
         var chrome = vec3<f32>(-1.0);
         if i.mat.w < 0.5 {
-            let q = (i.uv - vec2<f32>(0.03, 0.09)) / vec2<f32>(0.58, 0.83);
+            let q = (i.uv - vec2<f32>(0.32 - 0.415 * hw, 0.09)) / vec2<f32>(0.83 * hw, 0.83);
             if any(q < vec2<f32>(0.0)) || any(q > vec2<f32>(1.0)) {
                 chrome = ui(i.uv);
             }

@@ -209,10 +209,10 @@ pub struct Spec {
     pub clump: [f64; 2],
     pub length: [f64; 2],
     pub kind: Vec<Kind>,
-    /// Growth catalyst left inside tube tips: [Z, fcc lattice constant nm, share of tubes].
+    /// Growth catalyst left inside capped tube tips: [Z, fcc lattice constant nm, share of tubes]. Other ends are broken.
     #[serde(default)]
     pub catalyst: Option<(u8, f64, f64)>,
-    /// Amorphous carbon lumps on the walls, and as thick a skin on the ends: [per um of tube, median radius nm].
+    /// Amorphous carbon lumps on the walls and on broken ends: [per um of tube, median radius nm].
     #[serde(default)]
     pub soot: [f64; 2],
 }
@@ -321,38 +321,38 @@ impl Field {
                 let walls: Vec<(u32, u32)> = (0..walls).map(|w| chirality(d - 2.0 * w as f64 * GAP, r.f64() * PI / 6.0)).collect();
                 let (rad, rin) = (diameter(walls[0]) / 2.0, diameter(*walls.last().unwrap()) / 2.0);
                 let (h, z) = (hx * pitch, sp.z * NM + (hy - low) * pitch + rad);
-                let pts: Vec<([f64; 3], [f64; 3])> = path.iter().map(|&(j, n, cs)| ([c[0] + j[0] - n[1] * h / cs, c[1] + j[1] + n[0] * h / cs, z], [n[0], n[1], 0.0])).collect();
+                let mut pts: Vec<([f64; 3], [f64; 3])> = path.iter().map(|&(j, n, cs)| ([c[0] + j[0] - n[1] * h / cs, c[1] + j[1] + n[0] * h / cs, z], [n[0], n[1], 0.0])).collect();
                 let strand = Rng::hash(sp.seed ^ (o << 16) ^ t as u64, tx, ty).u64();
                 let twist = r.f64() * 2.0 * PI;
-                for (i, w) in pts.windows(2).enumerate() {
-                    let id = if i == 0 { strand } else { Rng::hash(strand, i as i64, 0).u64() };
-                    out.push(Arc::new(Tube { id, strand, length: len, a: w[0].0, b: w[1].0, ends: [w[0].1, w[1].1], walls: walls.clone(), twist, bundle: bid }));
-                }
                 let seed = |k: u64| Rng::hash(strand, -1 - k as i64, 0).u64() | 1;
-                // Ends: each wall closes in a hemispherical cap flush with it (a sheet of graphene's atoms), under a
-                // lopsided skin of amorphous carbon where the sample has soot.
-                const SHEET: f64 = 0.12e-9;
-                let (e, n) = *pts.last().unwrap();
-                for (i, (e, n)) in [(pts[0].0, pts[0].1.map(|v| -v)), (e, n)].into_iter().enumerate() {
-                    let half = |c, rc, w, mat| Part { shape: Shape::Half(Box::new(Shape::Shell(c, rc, w)), e, n), mat };
-                    for (k, &w) in walls.iter().enumerate() {
-                        extra.push(half(e, diameter(w) / 2.0, SHEET, Material { seed: seed((2 * k + i) as u64 + 1), ..Material::amorphous(&[(6, GRAPHITE * GAP / SHEET)]) }));
-                    }
-                    let mut q = Rng(seed(90 + i as u64));
-                    let (t, by) = (sp.soot[1] * NM * (0.3 + 0.7 * q.f64()), [q.f64() - 0.5, q.f64() - 0.5, q.f64() - 0.5]);
-                    if t > 0.0 {
-                        let mat = Material { seed: seed(92 + i as u64), ..Material::amorphous(&[(6, 1e29)]).structure(&AMORPHOUS_CARBON) };
-                        extra.push(half([0, 1, 2].map(|d| e[d] + t * by[d]), rad + t, t, mat));
-                    }
-                }
-                // Tip growth: the particle stays inside the innermost cap.
-                if let Some((zc, lat, share)) = sp.catalyst
-                    && r.f64() < share
-                {
+                // Tip growth: the catalyst stays in the tip, each wall closed over it in a hemispherical cap flush
+                // with it (a sheet of graphene's atoms).
+                let tip = sp.catalyst.filter(|c| r.f64() < c.2);
+                if let Some((zc, lat, _)) = tip {
+                    const SHEET: f64 = 0.12e-9;
                     const ZONES: [[f64; 3]; 4] = [[1.0, 1.0, 0.0], [1.0, 0.0, 0.0], [1.0, 1.0, 1.0], [2.0, 1.0, 1.0]];
+                    let (e, n) = *pts.last().unwrap();
                     let rp = (rin - GAP / 2.0) * (0.8 + 0.2 * r.f64());
                     let zone = ZONES[(4.0 * r.f64()) as usize].map(|v| v + 0.03 * r.normal());
                     extra.push(Part { shape: Shape::Ball(e, rp), mat: fcc(zc, lat * NM).zone(zone) });
+                    for (k, &w) in walls.iter().enumerate() {
+                        let mat = Material { seed: seed(k as u64 + 1), ..Material::amorphous(&[(6, GRAPHITE * GAP / SHEET)]) };
+                        extra.push(Part { shape: Shape::Half(Box::new(Shape::Shell(e, diameter(w) / 2.0, SHEET)), e, n), mat });
+                    }
+                }
+                // Every other end is where the tube broke: an oblique cut (to 35 deg), amorphous carbon on its rim.
+                for (i, k) in [0, pts.len() - 1].into_iter().enumerate().take(2 - tip.is_some() as usize) {
+                    let (mut q, (e, n)) = (Rng(seed(90 + i as u64)), pts[k]);
+                    let ((s, c), phi, rl) = ((1.2 * (q.f64() - 0.5)).sin_cos(), q.f64() * PI, sp.soot[1] * NM * (0.5 + q.f64()));
+                    pts[k].1 = [c * n[0] - s * n[1], s * n[0] + c * n[1], 0.0];
+                    if rl > 0.0 {
+                        let mat = Material { seed: seed(92 + i as u64), ..Material::amorphous(&[(6, 1e29)]).structure(&AMORPHOUS_CARBON) };
+                        extra.push(Part { shape: Shape::Ball([e[0] - n[1] * rad * phi.cos(), e[1] + n[0] * rad * phi.cos(), e[2] + rad * phi.sin()], rl), mat });
+                    }
+                }
+                for (i, w) in pts.windows(2).enumerate() {
+                    let id = if i == 0 { strand } else { Rng::hash(strand, i as i64, 0).u64() };
+                    out.push(Arc::new(Tube { id, strand, length: len, a: w[0].0, b: w[1].0, ends: [w[0].1, w[1].1], walls: walls.clone(), twist, bundle: bid }));
                 }
                 for k in 0..if sp.soot[0] > 0.0 { r.poisson(sp.soot[0] * len * 1e6) as u64 } else { 0 } {
                     let w = &pts[(r.f64() * (pts.len() - 1) as f64) as usize..];
