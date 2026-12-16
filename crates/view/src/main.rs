@@ -986,8 +986,6 @@ impl App {
             let blank = vec![0; (self.gpu_n * self.gpu_n) as usize];
             self.gpu.set_image(&self.queue, 1, if f.fft.is_empty() { &blank } else { &f.fft });
             self.gpu.set_image(&self.queue, 2, &f.phosphor);
-            // A tutorial opens with its steps and the key of every control on show (F1).
-            self.overlay |= f.meta.ordered && !self.ordered;
             (self.obs, self.t, self.fresh, self.goals, self.ordered) = (f.meta.obs.clone(), f.meta.t, true, f.meta.goals.clone(), f.meta.ordered);
             if f.meta.seen == self.sent {
                 // The engine owns its controls; the console keeps its own (focus-step ring, lens glow).

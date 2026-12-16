@@ -30,7 +30,7 @@ key = "obs.specimen"
 min = 1
 max = 1
 text = "Load the gold-nanoparticle specimen"
-why = "Open F9 and pick au-np. The holder goes through the airlock with the column valves shut, so the gun never sees air: withdraw, pre-pump, reinsert, then the column pumps back down (VACUUM on the PC) until the valves open, about 3 minutes, shown 30x faster."
+why = "On the control PC (left monitor) click Specimen, or press F9, and pick au-np. The holder goes through the airlock with the column valves shut, so the gun never sees air: withdraw, pre-pump, reinsert, then the column pumps back down (VACUUM on the PC) until the valves open, about 3 minutes, shown 30x faster."
 
 [[goal]]
 key = "obs.emission"
