@@ -137,7 +137,7 @@ const BETA_OPEN: f64 = 0.1;
 /// Specimen exchange (s of instrument time, a few minutes on a side-entry column): the holder comes out and the
 /// airlock is pre-pumped (the first 40 %), then the column pumps back down from the airlock's gas until the
 /// interlock opens the valves. Specimen-area vacuum (Pa): base, just after insertion, interlock.
-const EXCHANGE: f64 = 180.0;
+pub const EXCHANGE: f64 = 180.0;
 const P_BASE: f64 = 1e-5;
 const P_INSERT: f64 = 1e-2;
 const P_OPEN: f64 = 3e-5;
@@ -1194,12 +1194,14 @@ impl Module for Tem {
         let (dz_e, a, bt) = (c("stage.z").clamp(-sc.z_travel, sc.z_travel) - f("fault.z_euc"), c("stage.a"), c("stage.b"));
         // Tilt wobbler (WOBBLE = 3): alpha rocks +/-10 deg at 0.5 Hz; only an off-eucentric specimen walks.
         let aw = if c("ht.wobble") as i64 == 3 { 0.1745 * (PI * t).sin() } else { 0.0 };
-        let angles=[bt,stage_angle(a+aw)];
+        // Real time: the rocking walks the image only; the specimen is drawn at the stage's own tilt.
+        let rocked = stage_angle(a + aw);
+        let angles = [bt, if self.realtime { stage_angle(a) } else { rocked }];
         let rotation=Rotation::new(angles);
         // Off eucentric height by dz_e (stage.z > 0 lifts the specimen toward the gun): displaced by -dz_e along its
         // normal (lab z runs down the column). The image walks by that under tilt; the longer way to the objective's
         // focal plane is overfocus, +dz_e n_z.
-        let normal=rotation.apply([0.0,0.0,1.0]);
+        let normal = Rotation::new([bt, rocked]).apply([0.0, 0.0, 1.0]);
         let pos=[0,1].map(|i|stage[i]+self.drift[i]+dz_e*normal[i]);
         let ishift = c2v("image.shift_");
         let diff = c("mode") != 0.0;
@@ -1296,9 +1298,10 @@ impl Module for Tem {
         self.controls = controls;
         // Background work waits until the controls rest: a refine (4x a preview) or a re-centring bake started while
         // the stage moves holds the bake pool when the next unusable view needs it.
-        // Real time: while the view moves (stage, image shift, magnification; not drift), or a bake is due and the
-        // controls have not rested, nothing is rendered: the frame on show follows the view (at the end of the step).
-        let now = [q[0] * dx - self.drift[0], q[1] * dx - self.drift[1], dx];
+        // Real time: while the view moves (stage, image shift, magnification; not drift or the tilt wobbler), or a bake
+        // is due and the controls have not rested, nothing is rendered: the frame on show follows the view (at the end
+        // of the step).
+        let now = [q[0] * dx - self.drift[0] - dz_e * normal[0], q[1] * dx - self.drift[1] - dz_e * normal[1], dx];
         let moving = (now[0] - self.was[0]).hypot(now[1] - self.was[1]) > 0.5 * dx || now[2] != self.was[2];
         (self.was, self.rest) = (now, if moving { 0.0 } else { self.rest + dt });
         let hold = self.realtime && !diff && c("stem") == 0.0 && self.vkey.is_some() && self.image.is_some() && (self.rest < 0.15 || (st == 0 && self.calm < 0.15));
@@ -1987,7 +1990,7 @@ impl Module for Tem {
             ("obs.ccd_burn", 0.0),
             ("obs.defocus", im.ab.c1),
             ("obs.euc", dz_e),
-            ("obs.alpha_wobble", angles[1]-a),
+            ("obs.alpha_wobble", rocked - a),
             ("obs.t_lambda", self.tlam),
             ("obs.plasmon_ev", self.ep),
             ("obs.rotation", rot),

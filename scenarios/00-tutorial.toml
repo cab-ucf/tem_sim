@@ -1,20 +1,21 @@
 # Guided first session (MyScope-style): one step at a time, each with the why; the knob to use glows.
-# Load a specimen, saturate the gun, centre the condenser aperture, eucentric height, magnify,
-# stigmate on Thon rings, focus, objective aperture, diffraction.
+# Load a specimen, saturate the gun, centre the condenser aperture, camera, eucentric height, magnify,
+# stigmate, focus, objective aperture, diffraction.
 scene = "a-c"
 tutorial = true
 n = 512
 
 [controls]
 mag = 2000
-c2 = 21.25
+c2 = 20.1
+"cam.l" = 0.12
 "gun.heat" = 0.85
 "screen.up" = 0
 
 [[event]]
 t = 0.0
 key = "fault.cap_x"
-value = 1.2e-5
+value = 3e-5
 [[event]]
 t = 0.0
 key = "fault.z_euc"
@@ -22,7 +23,7 @@ value = 1.5e-6
 [[event]]
 t = 0.0
 key = "fault.a1_x"
-value = 40e-9
+value = 80e-9
 
 [[goal]]
 key = "obs.specimen"
@@ -36,7 +37,7 @@ key = "obs.emission"
 min = 47.5e-6
 knob = "gun.heat"
 text = "Saturate the filament"
-why = "Turn FILAMENT [H] up watching the phosphor: brightness rises, dips after a false peak, then plateaus. Stop at the knee."
+why = "Hover FILAMENT [H] and scroll up, watching the green screen: it dims after a false peak, brightens again, then stops brightening. Stop there, at the knee."
 
 [[goal]]
 key = "obs.fil_wear"
@@ -48,11 +49,11 @@ why = "Past the knee you gain no current, only a shorter LaB6 life (it halves ev
 
 [[goal]]
 key = "obs.walk"
-max = 2e-7
+max = 3e-7
 hold = 2
 knob = "cond_ap.x"
 text = "Centre the condenser aperture"
-why = "Converge and spread with INTENSITY [I]. If the disk swings sideways instead of growing in place, the aperture is off axis: move COND AP [C] until it expands concentrically."
+why = "Converge the beam with INTENSITY [I] (scroll up) to a small disk, then spread it again. If the disk swings sideways instead of growing in place, the aperture is off axis: move COND AP [C] until it expands concentrically."
 
 [[goal]]
 key = "obs.radius"
@@ -62,27 +63,34 @@ text = "Spread the beam past the screen"
 why = "INTENSITY moves the C2 crossover: converged is bright, small and convergent; spread is dim, wide and nearly parallel (more coherent, gentler on the specimen)."
 
 [[goal]]
+key = "screen.up"
+min = 1
+knob = "screen.up"
+text = "Lift the screen to use the camera"
+why = "SCREEN [7]. The phosphor is for viewing; the CCD below records. With the screen up the right monitor shows the camera and the left one its live FFT (F8: both, larger)."
+
+[[goal]]
+key = "mag"
+min = 8e3
+knob = "mag"
+text = "Magnify to about 10 kx"
+why = "MAG [M], then converge the beam with INTENSITY [I] until the gold particles show as dark dots on the camera (right monitor, or F8 for a larger view)."
+
+[[goal]]
 key = "obs.euc"
 min = -2e-7
 max = 2e-7
 hold = 2
 knob = "stage.z"
 text = "Set eucentric height"
-why = "Set WOBBLE to TILT: the stage rocks alpha +/-10 deg and an off-axis specimen swings sideways on the camera. Turn STAGE Z [Z] (Shift = coarse) until the image stands still; the control PC shows Z. This also brings the specimen to the objective's focal plane."
+why = "Press WOBBLE [4] until it reads α (stage): the stage rocks +/-10 deg and a specimen off the tilt axis swings across the camera. Turn STAGE Z [Z] until the particles stand still, then press WOBBLE once more: off. This also brings the specimen to the objective's focal plane."
 
 [[goal]]
 key = "mag"
 min = 8e4
 knob = "mag"
 text = "Magnify to about 100 kx"
-why = "MAG [M]. Keep a particle centred with STAGE XY [X] and condense the beam a little (INTENSITY) so the screen stays bright."
-
-[[goal]]
-key = "screen.up"
-min = 1
-knob = "screen.up"
-text = "Lift the screen to use the camera"
-why = "The phosphor is for viewing; the CCD below records. With the screen up the right monitor shows the camera and the left one its live FFT."
+why = "MAG [M]. Keep a particle in view with STAGE XY [X] (the red ball: scroll, or drag) and converge the beam with INTENSITY until the image is clear."
 
 [[goal]]
 key = "obs.a1"
@@ -90,7 +98,7 @@ max = 3e-9
 hold = 2
 knob = "obj.stig_x"
 text = "Correct objective astigmatism"
-why = "Over the carbon film the FFT shows Thon rings. Elliptical rings mean astigmatism: turn STIG [O] (both axes) until they are round."
+why = "Astigmatism focuses one direction before the other: the fringe round a particle is sharp on two sides and smeared on the others, and the FFT is stretched. Turn STIG [O] until the fringe is even all round and the FFT round."
 
 [[goal]]
 key = "obs.defocus"
@@ -99,28 +107,28 @@ max = -2e-8
 hold = 2
 knob = "obj.focus"
 text = "Focus slightly under (-20 to -100 nm)"
-why = "Exactly in focus a thin specimen nearly vanishes (weak phase object). Slight underfocus gives contrast; the Fresnel fringe around each particle becomes thin and dark."
+why = "FOCUS [F] (Shift = coarse). Exactly in focus a thin specimen nearly vanishes (weak phase object). Slight underfocus gives contrast; the bright Fresnel fringe round each particle becomes thin."
 
 [[goal]]
 key = "obj.ap"
 min = 1e-3
 knob = "obj.ap"
 text = "Insert the objective aperture"
-why = "It stops electrons scattered to high angles, so particles and thicker areas darken (mass-thickness and diffraction contrast) at the cost of resolution beyond the aperture."
+why = "OBJ AP [2]. It stops electrons scattered to high angles, so particles and thicker areas darken (mass-thickness and diffraction contrast) at the cost of resolution beyond the aperture."
 
 [[goal]]
 key = "mode"
 min = 1
 knob = "mode"
 text = "Switch to diffraction"
-why = "DIFF [1] refocuses the intermediate lens from the first image onto the back focal plane: rings from many randomly oriented Au particles."
+why = "DIFF [1] refocuses the intermediate lens from the first image onto the back focal plane: the disk is the objective aperture, seen from below."
 
 [[goal]]
 key = "obj.ap"
 max = 0
 knob = "obj.ap"
 text = "Take the objective aperture out"
-why = "In diffraction it sits in the pattern itself and shadows everything beyond its edge, a classic mistake."
+why = "Press OBJ AP [2] until it reads off (it steps through its sizes). In diffraction it sits in the pattern itself and shadows everything beyond its edge, a classic mistake. Out, the Bragg spots of the gold particle under the beam show."
 
 [[goal]]
 key = "saed.r"

@@ -880,6 +880,8 @@ impl App {
                         egui::MouseWheelUnit::Line => (delta.x, delta.y),
                         egui::MouseWheelUnit::Page => (delta.x * 10.0, delta.y * 10.0),
                     };
+                    // Browsers turn Shift + wheel into a sideways scroll: Shift is this console's coarse gear.
+                    let (sx, sy) = if modifiers.shift && sy == 0.0 { (0.0, sx) } else { (sx, sy) };
                     let target = self.wheel_anchor.map(|(_,k)|k).or_else(|| match self.hover {
                         Some(Hit::Knob(k)) => Some(k),
                         _ => self.wheel,
@@ -984,6 +986,8 @@ impl App {
             let blank = vec![0; (self.gpu_n * self.gpu_n) as usize];
             self.gpu.set_image(&self.queue, 1, if f.fft.is_empty() { &blank } else { &f.fft });
             self.gpu.set_image(&self.queue, 2, &f.phosphor);
+            // A tutorial opens with its steps and the key of every control on show (F1).
+            self.overlay |= f.meta.ordered && !self.ordered;
             (self.obs, self.t, self.fresh, self.goals, self.ordered) = (f.meta.obs.clone(), f.meta.t, true, f.meta.goals.clone(), f.meta.ordered);
             if f.meta.seen == self.sent {
                 // The engine owns its controls; the console keeps its own (focus-step ring, lens glow).
@@ -1477,7 +1481,7 @@ impl App {
         egui::Window::new("Specimen & labs (F9)").open(&mut open).default_pos(pos2((viewport.width() - 290.0).max(10.0), 60.0)).default_width(260.0).max_width(max_w).max_height(max_h).vscroll(true).show(ctx, |ui| {
             let (cur, ex) = (self.obs.get("obs.specimen").copied().unwrap_or(-1.0) as usize, self.obs.get("obs.exchange").copied().unwrap_or(0.0));
             if ex > 0.0 {
-                ui.add(egui::ProgressBar::new(1.0 - ex as f32 / 10.0).text(format!("airlock: {:.0} s", ex.ceil())));
+                ui.add(egui::ProgressBar::new(1.0 - (ex / tem::EXCHANGE) as f32).text(format!("airlock: {:.0} s", ex.ceil())));
             }
             for (i, name) in self.names.iter().enumerate() {
                 if ui.add_enabled(ex <= 0.0, egui::Button::new(name).selected(i == cur)).clicked() {
@@ -1771,6 +1775,10 @@ impl eframe::App for App {
             self.eye_sent = self.eye;
             self.set("view.eye", self.eye as f64);
         }
+        let rect = ui.max_rect();
+        let aspect = rect.width() / rect.height().max(1.0);
+        // Narrower than 2:1: keep the width of the view (the whole console), not its height.
+        let fov = 2.0 * ((fov / 2.0).tan() * (2.0 / aspect).max(1.0)).atan();
         let l = self.lean * self.lean * (3.0 - 2.0 * self.lean);
         let (eye, dir, fov) = match self.m.window {
             Some([_, bino, scr]) if self.bino && self.view == View::Seat => (bino, (scr - bino).normalize(), 5f32.to_radians()),
@@ -1779,8 +1787,6 @@ impl eframe::App for App {
         };
         let (eye, dir, fov, up) = self.fixed.unwrap_or((eye, dir, fov, Vec3::Y));
         self.pose = (eye, dir);
-        let rect = ui.max_rect();
-        let aspect = rect.width() / rect.height().max(1.0);
         let proj = Proj { vp: glam::camera::rh::proj::directx::perspective(fov, aspect, 0.02, 40.0) * glam::camera::rh::view::look_to_mat4(eye, dir, up), rect, f: rect.height() / (2.0 * (fov / 2.0).tan()) };
         let dy = self.dys(eye);
         let cdir = Vec2::new(eye.x, eye.z).normalize_or(Vec2::Y);
